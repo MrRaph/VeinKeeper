@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+- New icon in the addon list and the addon compartment: a map pin holding an ore nugget, drawn as an SVG (`tools/logo.svg`).
+
 ## 1.2.18
 
 **New**
