@@ -66,6 +66,24 @@ def main():
     check(wait(3) == T - 10, "C waits for the group's next respawn, not its own timer (%s)" % wait(3))
     check(ev("ns:TimerWait(ns.db.spots[3])") <= 0, "by its own timer C would look back")
 
+    # one colour for the group: chance-0 pins on the group's scale (even a
+    # spot whose own fastest return is shorter), and the links' colour
+    lua.execute("ns.db.spots[4].minGap = 100")
+    rgb = lambda i: tuple(ev("{ ns:Freshness(ns.db.spots[%d]) }" % i).values())[:3]
+    check(rgb(3) == rgb(4) == rgb(5), "waiting pins of a group share a colour (%s, %s)" % (rgb(3), rgb(4)))
+    group = tuple(ev("{ ns:GroupColor(ns:SpawnGroup(ns.db.spots[1])) }").values())
+    check(group == rgb(3), "the links have the pins' colour (%s vs %s)" % (group, rgb(3)))
+    check(ev("#ns:GroupLinks(ns:SpawnGroup(ns.db.spots[1]))") == 4, "5 spots in a chain: 4 links")
+    check(ev("ns:GroupColor(ns:SpawnGroup(ns.db.spots[6]))") is None, "a lone spot: no group colour")
+
+    # the respawn restyles every pin at once, not at the next 15 s restyle
+    v = ev("ns.version")
+    G.clock = c0 + 600
+    for t in list(G.tickers.values()):
+        if not t.cancelled and t.interval == 1:
+            t.fn()
+    check(ev("ns.version") > v, "a group respawn restyles the pins")
+
     # A's vein respawned somewhere: one vein over five spots
     G.clock = c0 + 603  # B's comes back at +605
     check(all(abs(chance(i) - 0.2) < 1e-9 for i in range(1, 6)), "one vein back, five places: 20%% each (%s)"
@@ -79,6 +97,9 @@ def main():
     check(chance(3) == 0 and chance(1) == 1 and chance(2) == 1,
           "C, D, E empty after the last respawn: A and B certain (%s)" % [chance(i) for i in range(1, 6)])
     check(ev("ns.db.spots[3].emptyAt") == c0 + 610, "found empty is saved")
+    v = ev("ns.version")
+    lua.execute("ns:MarkEmpty(ns.db.spots[4])")
+    check(ev("ns.version") > v, "found empty restyles the whole group")
     check(ev("ns:WaitChecked(ns.db.spots[1])") == 0, "a marked-empty neighbour doesn't delay A")
 
     # mine A again: B is the one left
@@ -116,6 +137,7 @@ def main():
     # setting off
     lua.execute("ns.db.settings.pools = false ns:Changed()")
     check(not ev("ns:IsPooled(ns.db.spots[1])"), "predictions off: timers")
+    check(ev("ns:GroupColor(ns:SpawnGroup(ns.db.spots[1]))") is None, "predictions off: no links")
     lua.execute("ns.db.settings.pools = true ns:Changed()")
 
     # Pool.lua classifies visits by the timer, and a miss marks the spot empty
@@ -139,7 +161,78 @@ def main():
     check(ev("ns.db.spots[4].emptyAt") == c0 + 5000, "a miss: found empty")
     check(chance(4) == 0, "and no chance there now")
 
+    # clipping links at the minimap's edge
+    def clip(*a):
+        r = lua.eval("{ ns:ClipSegment(%s) }" % ", ".join(str(x).lower() for x in a))
+        return tuple(round(v, 6) for v in r.values())
+    check(clip(-5, 0, 5, 0, 10, False) == (-5, 0, 5, 0), "inside: whole")
+    check(clip(-20, 0, 20, 0, 10, False) == (-10, 0, 10, 0), "across a round minimap: cut at the rim")
+    check(clip(0, 0, 0, 30, 10, False) == (0, 0, 0, 10), "from the centre out: cut once")
+    check(clip(-20, 15, 20, 15, 10, False) == (), "passing outside: nothing")
+    check(clip(-20, 5, 20, 5, 10, True) == (-10, 5, 10, 5), "square: cut at the sides")
+    check(clip(-20, 15, 20, 15, 10, True) == (), "square, outside: nothing")
+    minimap(check)
     return check.finish()
+
+
+MINIMAP_STUBS = """
+lines = {}
+local function Methods(t) return setmetatable(t or {}, { __index = function(_, k)
+  if k:match('^%u') then return function() end end end }) end
+local CF = CreateFrame
+CreateFrame = function(...)
+  if select(3, ...) ~= Minimap then return CF(...) end
+  return Methods({
+    CreateLine = function()
+      local l = setmetatable({}, { __index = function(_, k)
+        if k:sub(1, 1) == '_' then return nil end
+        return function(self, ...) rawset(self, '_' .. k, { ... }) end
+      end })
+      lines[#lines + 1] = l
+      return l
+    end,
+    CreateFontString = function() return Methods() end,
+  })
+end
+GetCVar = function() return "0" end
+GetMinimapShape = function() return "ROUND" end
+Minimap.GetWidth = function() return 140 end
+Minimap.GetZoom = function() return 0 end
+Minimap.IsVisible = function() return true end
+Minimap.GetFrameLevel = function() return 1 end
+"""
+
+
+def minimap(check):
+    """Spawn group links drawn on the minimap, in the group's colour."""
+    lua = sandbox.load(FILES + ["Minimap.lua"])
+    G = lua.globals()
+    for x in (100, 150, 200, 250, 300):
+        G.player.x, G.player.y = x / 1000, 0.1
+        lua.execute("ns:Record('Copper Vein')")
+    G.clock = G.clock + 5000
+    lua.execute(MINIMAP_STUBS)
+    lua.execute("ns.CreatePinTextures = function() end ns.StylePin = function() end")
+
+    def tick():
+        for t in list(G.tickers.values()):
+            if not t.cancelled:
+                t.fn()
+
+    G.player.x, G.player.y = 0.2, 0.11
+    tick()
+    check(lua.eval("#lines") == 0, "no evidence of a pool: no links")
+    lua.execute("ns.db.visits['Copper Vein'] = { 10, 20, 5, 10 } ns:Changed()")
+    G.player.x, G.player.y = 0.2, 0.111
+    tick()
+    lines = list(lua.eval("lines").values())
+    check(len(lines) == 4, "a shared group of 5: 4 links (%d)" % len(lines))
+    colour = tuple(lua.eval("{ ns:GroupColor(ns:SpawnGroup(ns.db.spots[1])) }").values())
+    check(all(tuple(l._SetColorTexture.values())[:3] == colour for l in lines), "links in the group's colour")
+    lua.execute("ns.db.settings.poolLinks = false ns:Changed()")
+    G.player.x, G.player.y = 0.2, 0.112
+    tick()
+    check(all(l._Hide is not None for l in lines), "/vk links off: hidden")
 
 
 if __name__ == "__main__":

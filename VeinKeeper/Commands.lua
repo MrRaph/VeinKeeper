@@ -17,6 +17,7 @@ local TOGGLES = {
 	alert   = { "alert", L["Alert when passing a spot likely back"] },
 	sound   = { "alertSound", L["Alert sound"] },
 	chests  = { "chests", L["Chests"] },
+	links   = { "poolLinks", L["Show groups on the minimap"] },
 }
 
 -- /vk <word> <number> sets a number
@@ -47,6 +48,7 @@ local function Help()
 		{ "/vk respawn", L["learned respawn times per ore"] },
 		{ "/vk pool | pool reset", L["what you find at saved spots: do veins come back where they were?"] },
 		{ "/vk pools | pools on | pools off", L["spawn groups near you: nearby spots sharing veins, and where one likely is"] },
+		{ "/vk links", L["spawn group lines on the minimap on / off"] },
 		{ "/vk yield | yield reset", L["average loot a visit per vein type, and this session's"] },
 		{ "/vk inrange ring | hide | icon", L["spots in view with Find Minerals on"] },
 		{ "/vk prune [days]", L["delete single-visit spots older than [30] days"] },

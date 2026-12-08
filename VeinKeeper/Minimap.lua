@@ -142,6 +142,64 @@ local function HidePins(from)
 	for i = from, #pins do pins[i]:Hide() end
 end
 
+---------------------------------------------------------------------------
+-- Spawn group links: a line between linked spots of a pooled group, in the
+-- group's colour, under the pins and cut at the minimap's edge.
+---------------------------------------------------------------------------
+local linkLines, linkHolder = {}, nil
+local LINK_THICKNESS, LINK_ALPHA = 2, 0.8
+
+local function GetLine(i)
+	local l = linkLines[i]
+	if l then return l end
+	if not linkHolder then
+		linkHolder = CreateFrame("Frame", nil, Minimap)
+		linkHolder:SetAllPoints(Minimap)
+		linkHolder:SetFrameLevel(Minimap:GetFrameLevel() + 4) -- pins are at +5
+	end
+	l = linkHolder:CreateLine(nil, "ARTWORK")
+	l:SetThickness(LINK_THICKNESS)
+	linkLines[i] = l
+	return l
+end
+
+local function HideLines(from)
+	for i = from, #linkLines do linkLines[i]:Hide() end
+end
+
+-- posX, posY: spot -> minimap pixels from its centre (reused, not to
+-- churn tables at 10 Hz); r: the visible radius (half-side when square).
+local posX, posY = {}, {}
+
+local function DrawLinks(r, square)
+	if not (ns.db.settings.poolLinks and ns.db.settings.pools) then return HideLines(1) end
+	local used, done = 0, {}
+	for spot in pairs(posX) do
+		local g = ns:SpawnGroup(spot)
+		if g and not done[g] then
+			done[g] = true
+			local cr, cg, cb = ns:GroupColor(g)
+			if cr then
+				for _, e in ipairs(ns:GroupLinks(g)) do
+					local a, b = e[1], e[2]
+					if posX[a] and posX[b] then
+						local x0, y0, x1, y1 = ns:ClipSegment(posX[a], posY[a], posX[b], posY[b], r, square)
+						if x0 then
+							used = used + 1
+							local l = GetLine(used)
+							l:SetStartPoint("CENTER", Minimap, x0, y0)
+							l:SetEndPoint("CENTER", Minimap, x1, y1)
+							l:SetColorTexture(cr, cg, cb, LINK_ALPHA)
+							l:Show()
+						end
+					end
+				end
+			end
+		end
+	end
+	HideLines(used + 1)
+end
+
 local function Scan(wx, wy, inst)
 	local s = ns.db.settings
 	local r = (s.edgeCount > 0 and max(s.edgeMaxYards, VIEW_YARDS) or VIEW_YARDS) + RESCAN_YARDS
@@ -177,7 +235,10 @@ local function Update()
 	lastMap, lastX, lastY, lastFacing, lastZoom = mapID, px, py, facing, zoom
 
 	local b = mapID and ns:Basis(mapID)
-	if not b then return HidePins(1) end
+	if not b then
+		HideLines(1)
+		return HidePins(1)
+	end
 	local wx, wy, inst = ns:MapToWorld(mapID, px, py)
 	if scanStale or inst ~= scanInst
 		or (wx - scanX) ^ 2 + (wy - scanY) ^ 2 > RESCAN_YARDS * RESCAN_YARDS then
@@ -195,11 +256,13 @@ local function Update()
 	local maxRim = s.edgeCount > 0 and s.edgeMaxYards or -1
 
 	local used, nRim = 0, 0
+	wipe(posX) wipe(posY)
 	for i = 1, nCand do
 		local spot = cand[i]
 		local east, south = ns:Delta(b, wx, wy, spot.wx, spot.wy)
 		local x, y = east, -south -- y up = north
 		if rotate then x, y = x * fc + y * fs, -x * fs + y * fc end
+		posX[spot], posY[spot] = x * scale, y * scale
 		local inView
 		if square then
 			inView = abs(x) < viewR and abs(y) < viewR
@@ -233,6 +296,7 @@ local function Update()
 		end
 	end
 	HidePins(used + 1)
+	DrawLinks(viewR * scale, square)
 end
 
 ---------------------------------------------------------------------------
@@ -481,7 +545,10 @@ local function UpdateActive()
 		ticker:Cancel()
 		ticker = nil
 	end
-	if not s.minimapPins then HidePins(1) end
+	if not s.minimapPins then
+		HidePins(1)
+		HideLines(1)
+	end
 	viewStale = true
 end
 
