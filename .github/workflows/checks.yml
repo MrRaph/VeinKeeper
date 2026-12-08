@@ -54,6 +54,12 @@ jobs:
       - name: Minimap hover
         run: python tools/test_hover.py
 
+      - name: Zones
+        run: python tools/test_zones.py
+
+      - name: Pass alert
+        run: python tools/test_alert.py
+
       - name: Translations
         run: |
           python tools/locales.py

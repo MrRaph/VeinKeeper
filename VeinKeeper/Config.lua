@@ -4,7 +4,7 @@ local _, ns = ...
 local L = ns.L
 
 local floor = math.floor
-local WIDTH, HEIGHT = 600, 490
+local WIDTH, HEIGHT = 600, 502
 local LEFT, RIGHT = 16, 312 -- column x offsets
 local COL_WIDTH = 272
 
@@ -253,12 +253,16 @@ local function CreatePanel()
 	Choice(RIGHT, -274, L["Show only this ore:"], 120,
 		function() local only = ns.db.settings.only return only and ns:OreLabel(only) or L["All ores"] end,
 		function(self) ns:ShowFilterMenu(self) end)
+	Check(RIGHT, -306, L["Alert when passing a spot likely back"], "alert",
+		L["A chat line saying how far and which way, when you come near a spot you can mine that's likely back. Not for stops of a farm route."])
+	Check(RIGHT + 20, -330, L["With a sound"], "alertSound", nil, nil, "alert")
+	Slider(RIGHT, -360, L["Alert distance"], "alertYards", 30, 300, 10, L["%d yd"])
 
 	-- bottom: buttons
-	Header(LEFT, -404, L["Buttons"])
-	Header(RIGHT, -404, " ")
-	Check(LEFT, -424, L["Minimap button"], "button", nil, function() ns:UpdateMinimapButton() end)
-	Check(RIGHT, -424, L["World map button"], "mapButton", nil, function() ns:UpdateMapButton() end)
+	Header(LEFT, -416, L["Buttons"])
+	Header(RIGHT, -416, " ")
+	Check(LEFT, -436, L["Minimap button"], "button", nil, function() ns:UpdateMinimapButton() end)
+	Check(RIGHT, -436, L["World map button"], "mapButton", nil, function() ns:UpdateMapButton() end)
 
 	local import = CreateFrame("Button", NextName("Button"), panel, "UIPanelButtonTemplate")
 	import:SetSize(80, 22)

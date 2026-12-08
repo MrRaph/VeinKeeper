@@ -32,7 +32,8 @@ local function D(a, b)
 end
 
 -- Points with wx, wy -> a new list in loop order, starting nearest px, py.
-local function OrderLoop(points, px, py)
+-- passes: most 2-opt passes (default MAX_PASSES).
+local function OrderLoop(points, px, py, passes)
 	local left, order = {}, {}
 	for i, p in ipairs(points) do left[i] = p end
 	local cx, cy = px, py
@@ -49,7 +50,7 @@ local function OrderLoop(points, px, py)
 	end
 	local n = #order
 	if n < 4 then return order end
-	for _ = 1, MAX_PASSES do
+	for _ = 1, passes or MAX_PASSES do
 		local improved = false
 		for i = 1, n - 2 do
 			local a, b = order[i], order[i + 1]
@@ -71,13 +72,14 @@ local function OrderLoop(points, px, py)
 	end
 	return order
 end
-ns.OrderLoop = OrderLoop -- for tools/test_route.py
+ns.OrderLoop = OrderLoop -- for tools/test_route.py and Zones.lua
 
 local function LoopLength(stops)
 	local len, n = 0, #stops
 	for i = 1, n do len = len + D(stops[i], stops[i % n + 1]) end
 	return len
 end
+ns.LoopLength = LoopLength
 
 ---------------------------------------------------------------------------
 -- Route state

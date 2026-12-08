@@ -27,6 +27,10 @@ ns.DEFAULTS = {
 	inRange = "ring",     -- spots in view while Find Minerals is on: "ring", "hide" or "icon"
 	recordSeen = true,    -- save veins whose Find Minerals dot you hover on the minimap
 	only = false,         -- ore filter: an ore item ID (or node name for nodes without one); false = all
+	-- pass alert (Alert.lua)
+	alert = true,         -- say when you pass a spot likely back
+	alertSound = true,    -- with a sound
+	alertYards = 100,     -- within this many yards
 	-- buttons
 	button = true,
 	buttonAngle = 215,

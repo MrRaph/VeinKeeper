@@ -14,12 +14,15 @@ local TOGGLES = {
 	skill   = { "skillDim", L["Dimming spots above your skill"] },
 	seen    = { "recordSeen", L["Saving veins hovered on the minimap"] },
 	button  = { "button", L["Minimap button"], function() ns:UpdateMinimapButton() end },
+	alert   = { "alert", L["Alert when passing a spot likely back"] },
+	sound   = { "alertSound", L["Alert sound"] },
 }
 
 -- /vk <word> <number> sets a number
 local NUMBERS = {
 	ready = { "readyMin", 1, 1440, L["Respawn until learned: %d min"] },
 	edge  = { "edgeCount", 0, 10, L["Far spots on the minimap rim: %d"] },
+	alert = { "alertYards", 30, 300, L["Alert for spots within %d yd"] },
 }
 
 local function Help()
@@ -31,11 +34,13 @@ local function Help()
 		{ "/vk route | route off", L["farm route: a loop through this zone's spots, the waypoint moving on as you mine"] },
 		{ "/vk export [zone]", L["your spots (shown ones, or this zone's) as text to share"] },
 		{ "/vk import", L["merge someone's export into your spots"] },
+		{ "/vk zones [ore]", L["where to farm: zones ranked by veins and ore an hour"] },
 		{ "/vk near", L["list the closest spots"] },
 		{ "/vk only <ore>", L["show one ore only (/vk only all to reset)"] },
 		{ "/vk ignore <node> | unignore <node>", L["stop / resume recording a node type"] },
 		{ "/vk map | minimap | icons | skill | seen | button", L["toggle a setting"] },
 		{ "/vk ready <minutes> | edge <0-10>", L["respawn until learned, rim pin count"] },
+		{ "/vk alert [yards] | sound", L["pass alert on / off, or its distance; its sound on / off"] },
 		{ "/vk respawn", L["learned respawn times per ore"] },
 		{ "/vk pool | pool reset", L["what you find at saved spots: do veins come back where they were?"] },
 		{ "/vk yield | yield reset", L["average loot a visit per vein type, and this session's"] },
@@ -97,19 +102,23 @@ local function Near()
 	end
 end
 
+-- The ore filter key for an ore or node name the user typed, or part of one.
+function ns:ResolveOreKey(arg)
+	local name = self:ResolveNodeName(arg)
+	local key = name and self:OreKey(name)
+	if key then return key end
+	local lower = arg:lower()
+	for _, c in ipairs(self:FilterChoices()) do
+		if c.label:lower():find(lower, 1, true) then return c.key end
+	end
+end
+
 local function Only(arg)
 	local s = ns.db.settings
 	if arg:lower() == "all" then
 		s.only = false
 	else
-		local name = ns:ResolveNodeName(arg)
-		local key = name and ns:OreKey(name)
-		if not key then
-			local lower = arg:lower()
-			for _, c in ipairs(ns:FilterChoices()) do
-				if c.label:lower():find(lower, 1, true) then key = c.key break end
-			end
-		end
+		local key = ns:ResolveOreKey(arg)
 		if not key then return ns:Print(L["no saved spots for \"%s\"."], arg) end
 		s.only = key
 	end
@@ -167,16 +176,16 @@ SlashCmdList.VEINKEEPER = function(msg)
 
 	if cmd == "" then
 		ns:ToggleSettings()
+	elseif number and tonumber(arg) then
+		local key, lo, hi, fmt = number[1], number[2], number[3], number[4]
+		s[key] = max(lo, min(hi, floor(tonumber(arg))))
+		ns:Print(fmt, s[key])
+		ns:Changed()
 	elseif toggle then
 		local key, label, after = toggle[1], toggle[2], toggle[3]
 		s[key] = not s[key]
 		if after then after() end
 		ns:Print("%s %s.", label, s[key] and ON or OFF)
-		ns:Changed()
-	elseif number and tonumber(arg) then
-		local key, lo, hi, fmt = number[1], number[2], number[3], number[4]
-		s[key] = max(lo, min(hi, floor(tonumber(arg))))
-		ns:Print(fmt, s[key])
 		ns:Changed()
 	elseif cmd == "inrange" and (arg == "ring" or arg == "hide" or arg == "icon") then
 		s.inRange = arg
@@ -198,6 +207,8 @@ SlashCmdList.VEINKEEPER = function(msg)
 		ns:ShowImport()
 	elseif cmd == "near" then
 		Near()
+	elseif cmd == "zones" or cmd == "zone" then
+		ns:PrintZones(arg)
 	elseif cmd == "yield" then
 		if arg == "reset" then StaticPopup_Show("VEINKEEPER_YIELD_RESET") else ns:PrintYield() end
 	elseif cmd == "pool" then
