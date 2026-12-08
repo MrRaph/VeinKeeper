@@ -2,7 +2,7 @@
 local _, ns = ...
 local L = ns.L
 
-local time = time
+local time, floor = time, math.floor
 local GREY = 0.8
 
 function ns:CreatePinTextures(pin)
@@ -86,7 +86,8 @@ function ns:AddSummaries(tt, list)
 		elseif not spot.last then
 			state = spot.seenAt and L["seen, not mined"] or L["imported"]
 		elseif ready then
-			state = L["likely back"]
+			local chance = self:Chance(spot)
+			state = chance and chance < 1 and L["%d%% chance"]:format(floor(chance * 100 + 0.5)) or L["likely back"]
 		else
 			state = L["back in %s"]:format(self:FormatTime(self:Wait(spot)))
 		end
@@ -125,9 +126,20 @@ function ns:ShowTooltip(owner, spot, nearby, noClick)
 			n > 0 and L["~%s (learned, %d)"]:format(self:FormatTime(sec), n) or L["~%s (setting)"]:format(self:FormatTime(sec)),
 			1, 1, 1, GREY, GREY, GREY)
 	end
-	local chance, visits = self:UpChance(spot)
-	if chance then
-		tt:AddDoubleLine(L["Chance it's up"], L["~%d%% (%d visits)"]:format(chance, visits), 1, 1, 1, r, g, b)
+	local groupN, atOnce, nextBack = self:PoolInfo(spot)
+	if groupN then
+		-- a pooled spawn group: its state says more than this spot's timer
+		tt:AddDoubleLine(L["Spawn group"], L["%d spots, at least %d at once"]:format(groupN, atOnce),
+			1, 1, 1, GREY, GREY, GREY)
+		tt:AddDoubleLine(L["Chance it's up"], ("%d%%"):format(floor(self:Chance(spot) * 100 + 0.5)), 1, 1, 1, r, g, b)
+		if nextBack then
+			tt:AddDoubleLine(L["Next respawn in the group"], self:FormatTime(nextBack), 1, 1, 1, GREY, GREY, GREY)
+		end
+	else
+		local chance, visits = self:UpChance(spot)
+		if chance then
+			tt:AddDoubleLine(L["Chance it's up"], L["~%d%% (%d visits)"]:format(chance, visits), 1, 1, 1, r, g, b)
+		end
 	end
 	local yield = self:YieldText(ore)
 	if yield then tt:AddDoubleLine(L["Yield"], yield, 1, 1, 1, GREY, GREY, GREY) end

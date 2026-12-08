@@ -66,6 +66,9 @@ jobs:
       - name: Fight advice
         run: python tools/test_fight.py
 
+      - name: Spawn group tests
+        run: python tools/test_pools.py
+
       - name: Translations
         run: |
           python tools/locales.py
