@@ -60,6 +60,12 @@ jobs:
       - name: Pass alert
         run: python tools/test_alert.py
 
+      - name: Chests
+        run: python tools/test_chests.py
+
+      - name: Fight advice
+        run: python tools/test_fight.py
+
       - name: Translations
         run: |
           python tools/locales.py

@@ -21,6 +21,8 @@ local C = {
 	heavy    = { 0.20, 0.75, 0.45 },
 	coldiron = { 0.60, 0.80, 0.95 },
 	moon     = { 0.75, 0.85, 1.00 },
+	chest    = { 0.95, 0.75, 0.40 },
+	locked   = { 0.80, 0.80, 0.90 },
 }
 
 -- Every mining node in WoW Forever (1.60.1), taken from Wowhead's Forever
@@ -66,6 +68,32 @@ ns.NODES = {
 	["Greater Moonstone Formation"]     = { skill = 245, tex = "moonstone",        color = C.moon, ids = { 439815 } },     -- Feralas
 }
 
+-- Treasure chests (the chest category, off until you turn it on): world loot
+-- chests that respawn, from Zephras' WoW Forever object database
+-- (zephras.com/forever/enUS/object, group "Chests", checked 2026-12-08),
+-- leaving out quest objects, keyed chests and food or water barrels.
+-- chest = true marks them; lock = the lowest Lockpicking any of the IDs needs
+-- (the same chest needs more in higher zones). Skill 0: no Mining needed.
+local CHESTS = {
+	["Battered Chest"]            = { tex = "chest",       color = C.chest, ids = { 2843, 2849, 106318, 106319 } },
+	["Solid Chest"]               = { tex = "chest",       color = C.chest, ids = { 2850, 2852, 2855, 2857, 4149, 153451, 153453, 153454 } },
+	["Dented Chest"]              = { tex = "chest",       color = C.chest, ids = { 626718, 626752 } },  -- new in Forever
+	["Large Battered Chest"]      = { tex = "chest_large", color = C.chest, ids = { 75293 } },
+	["Large Solid Chest"]         = { tex = "chest_large", color = C.chest, ids = { 74448, 75298, 75299, 75300, 153463, 153464 } },
+	["Large Iron Bound Chest"]    = { tex = "chest_large", color = C.locked, ids = { 74447, 75295, 75296 }, lock = 1 },
+	["Large Mithril Bound Chest"] = { tex = "chest_large", color = C.locked, ids = { 131978, 153465, 153469 }, lock = 175 },
+	["Buccaneer's Strongbox"]     = { tex = "footlocker",  color = C.locked, ids = { 123330, 123331, 123332, 123333 }, lock = 1 },
+	["Battered Footlocker"]       = { tex = "footlocker",  color = C.locked, ids = { 179486, 179488, 179490 }, lock = 70 },
+	["Waterlogged Footlocker"]    = { tex = "footlocker",  color = C.locked, ids = { 179487, 179489, 179491 }, lock = 70 },
+	["Dented Footlocker"]         = { tex = "footlocker",  color = C.locked, ids = { 179492, 179494, 179496 }, lock = 175 },
+	["Mossy Footlocker"]          = { tex = "footlocker",  color = C.locked, ids = { 179493, 179497 }, lock = 175 },
+	["Scarlet Footlocker"]        = { tex = "footlocker",  color = C.locked, ids = { 179498 }, lock = 250 },
+}
+for name, info in pairs(CHESTS) do
+	info.skill, info.chest = 0, true
+	ns.NODES[name] = info
+end
+
 local GENERIC = { skill = 0, tex = "unknown", color = { 0.8, 0.8, 0.8 } }
 local PATH = "Interface\\AddOns\\VeinKeeper\\Icons\\"
 
@@ -77,6 +105,17 @@ end
 
 function ns:NodeInfo(name)
 	return name and self.NODES[name] or GENERIC
+end
+
+-- A treasure chest rather than a vein.
+function ns:IsChest(name)
+	local n = name and self.NODES[name]
+	return n and n.chest or false
+end
+
+-- A spot of chests (its ores are all chests: a spot never mixes the two).
+function ns:IsChestSpot(spot)
+	return self:IsChest(spot.lastOre)
 end
 
 -- The node name for a name as the game shows it: the English names directly,
