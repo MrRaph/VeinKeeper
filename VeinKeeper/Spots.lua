@@ -346,15 +346,17 @@ end
 -- have a vein goes from yellow (unlikely) to green (likely) by its chance.
 function ns:Freshness(spot)
 	local wait = self:Wait(spot)
+	local chance = self.Chance and self:Chance(spot)
 	if wait <= 0 then
-		local chance = self.Chance and self:Chance(spot)
 		if chance and chance < 1 then
 			return 1 - 0.8 * chance, 0.9 + 0.1 * chance, 0.15 + 0.05 * chance, true
 		end
 		if not spot.last then return 0.35, 0.7, 1, true end
 		return 0.2, 1, 0.2, true
 	end
-	local t = max(0, 1 - wait / SpotRespawn(spot))
+	-- a pooled spot waits on its group's next respawn: on the group's scale,
+	-- so its pins and links share one colour (see ns:GroupColor)
+	local t = max(0, 1 - wait / (chance and self:Respawn(spot.lastOre) or SpotRespawn(spot)))
 	return 1, 0.25 + 0.65 * t, 0.15, false
 end
 

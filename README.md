@@ -44,7 +44,7 @@ A lightweight World of Warcraft: Forever addon that remembers every ore vein you
 - Chests get their own pins and icons, a freshness ring and a learned respawn time per chest type. Their loot is counted in `/vk yield`, and they come with farm routes, `/vk next`, the pass alert and export.
 - Chests and veins are never merged into one spot. The ore filter has a single *Chests* entry (`/vk only chests`), and `/vk zones chests` ranks zones for chests.
 - Classic-style chests often come back at another spawn point of their camp. `/vk pool` gives chests their own verdict, so you can see how far a chest spot's timer can be trusted.
-- Spawn groups: nearby spots of one kind (within 75 yd of each other, in chains) can share their veins, a mined vein coming back at a random free spot. Once your visits show it, VeinKeeper estimates how many veins the group holds at once, which spots are known empty or up, and gives every other spot its chance of a vein. Pins, tooltips, the pass alert and `/vk next` use that chance, and `/vk pools` lists the groups near you.
+- Spawn groups: nearby spots of one kind (within 75 yd of each other, in chains) can share their veins, a mined vein coming back at a random free spot. Once your visits show it, VeinKeeper estimates how many veins the group holds at once, which spots are known empty or up, and gives every other spot its chance of a vein. Pins, tooltips, the pass alert and `/vk next` use that chance, shared groups are drawn on the minimap as lines in the group's colour (`/vk links` to hide them), and `/vk pools` lists the groups near you.
 
 **Fight advice**
 - While you wait near saved spots, a small line under the minimap says whether there's time to kill something before the next vein near you (within 150 yd) is back. *Mine first*: one is likely back now. *Fight OK*: the next is back later than one of your fights plus 10 s. *Hold*: it's back sooner, so a fight would still be going.
@@ -66,6 +66,7 @@ Open settings with `/vk`, the minimap button, the world map button (top right) o
 | `/vk respawn` | Learned respawn times, one line per group of vein types sharing spawn points |
 | `/vk pool` / `pool reset` | What you found at saved spots: do veins come back where they were? |
 | `/vk pools` / `pools on` / `pools off` | Spawn groups near you: nearby spots sharing veins, and where one likely is |
+| `/vk links` | Spawn group lines on the minimap on / off |
 | `/vk yield` / `yield reset` | Average loot a visit per vein type, and this session's |
 | `/vk zones [ore]` | Zones ranked by veins and ore an hour (the ore filter's ore if none given) |
 | `/vk near` | List the closest spots |

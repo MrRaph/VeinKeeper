@@ -35,7 +35,8 @@ ns.DEFAULTS = {
 	chests = false,       -- save and show treasure chests you open
 	fightAdvice = true,   -- the "fight OK / hold" line near saved spots, and the warning on targeting
 	fightPos = false,
-	pools = true,         -- predict pooled spawn groups (spots sharing their veins) from your visits     -- where that line was dragged: { point, relativePoint, x, y }
+	pools = true,
+	poolLinks = true,     -- draw spawn groups' links on the minimap         -- predict pooled spawn groups (spots sharing their veins) from your visits     -- where that line was dragged: { point, relativePoint, x, y }
 	-- buttons
 	button = true,
 	buttonAngle = 215,

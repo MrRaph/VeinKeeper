@@ -53,7 +53,7 @@ function run_afters()
 end
 C_Timer = {
   After = function(_, fn) afters[#afters + 1] = fn end,
-  NewTicker = function(_, fn) local t = { fn = fn, Cancel = function(s) s.cancelled = true end }
+  NewTicker = function(sec, fn) local t = { fn = fn, interval = sec, Cancel = function(s) s.cancelled = true end }
     tickers[#tickers + 1] = t; return t end,
 }
 player = { x = 0.5, y = 0.5 }

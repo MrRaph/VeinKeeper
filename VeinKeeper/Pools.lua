@@ -32,6 +32,7 @@ local LOCAL_N = 5     -- visits each way before a group's own visits decide
 local MIN_WAIT = 60   -- a known-empty spot with no respawn due: check again then
 
 local groups      -- spot -> group, rebuilt when spots change
+local nextDue     -- the soonest respawn a group's state is waiting for
 local stateAt, gen = {}, 0 -- per group: { gen, second, state }
 
 local function Kind(s)
@@ -49,20 +50,31 @@ local function Build()
 		end
 		return s
 	end
-	local list = {}
-	for _, s in ipairs(ns.db.spots) do
+	local list, order = {}, {}
+	for i, s in ipairs(ns.db.spots) do
 		if s.wx and s.lastOre then
-			parent[s] = s
+			parent[s], order[s] = s, i
 			list[#list + 1] = s
 		end
 	end
+	-- every pair of linked spots, shortest first: joining them in that
+	-- order keeps the links of a minimum spanning tree (drawn on the minimap)
+	local pairs_ = {}
 	for _, s in ipairs(list) do
 		local kind = Kind(s)
 		for _, t in ipairs(ns:SpotsAround(s.wx, s.wy, s.inst, LINK_YARDS)) do
-			if t ~= s and parent[t] and Kind(t) == kind then
-				local a, b = Root(s), Root(t)
-				if a ~= b then parent[b] = a end
+			if order[t] and order[t] > order[s] and Kind(t) == kind then
+				pairs_[#pairs_ + 1] = { s, t, (s.wx - t.wx) ^ 2 + (s.wy - t.wy) ^ 2 }
 			end
+		end
+	end
+	sort(pairs_, function(a, b) return a[3] < b[3] end)
+	local links = {}
+	for _, e in ipairs(pairs_) do
+		local a, b = Root(e[1]), Root(e[2])
+		if a ~= b then
+			parent[b] = a
+			links[#links + 1] = e
 		end
 	end
 	local byRoot = {}
@@ -70,16 +82,25 @@ local function Build()
 		local r = Root(s)
 		local g = byRoot[r]
 		if not g then
-			g = { spots = {}, kind = Kind(s) }
+			g = { spots = {}, kind = Kind(s), links = {} }
 			byRoot[r] = g
 		end
 		g.spots[#g.spots + 1] = s
 		groups[s] = g
 	end
+	for _, e in ipairs(links) do
+		local l = groups[e[1]].links
+		l[#l + 1] = e
+	end
 end
 
 ns:On("VK_DATA", function() groups = nil wipe(stateAt) end)
-ns:On("VK_EMPTY", function() gen = gen + 1 end)
+-- a spot found empty changes its whole group's chances: every pin (minimap
+-- and world map alike) is restyled at once, so the group's colours agree
+ns:On("VK_EMPTY", function()
+	gen = gen + 1
+	ns:Restyle()
+end)
 ns:On("VK_MINED", function() gen = gen + 1 end)
 ns:On("VK_LOADED", function() groups = nil end)
 
@@ -182,6 +203,7 @@ local function State(g)
 	local p = #unknown > 0 and min(1, free / #unknown) or 0
 	for _, s in ipairs(unknown) do st.chance[s] = p end
 	stateAt[g] = { gen, now, st }
+	if nextBack and (not nextDue or nextBack < nextDue) then nextDue = nextBack end
 	return st
 end
 
@@ -219,6 +241,82 @@ function ns:PoolInfo(spot)
 	if not (g and Pooled(g)) then return end
 	local st = State(g)
 	return #g.spots, st.active, st.nextBack and st.nextBack - time()
+end
+
+-- When a group's vein respawns, every chance in it changes: restyle then,
+-- not at the next 15 s restyle, so pins and links change colour together.
+ns:On("PLAYER_LOGIN", function()
+	C_Timer.NewTicker(1, function()
+		if nextDue and time() >= nextDue then
+			nextDue = nil
+			ns:Restyle()
+		end
+	end)
+end)
+
+---------------------------------------------------------------------------
+-- Drawing groups
+---------------------------------------------------------------------------
+-- A pooled group's colour, as its pins': the best chance in it, from yellow
+-- (unlikely) to green (likely); with no chance anywhere, red fading to
+-- yellow as its next respawn nears. nil if it isn't pooled.
+function ns:GroupColor(g)
+	if not Pooled(g) then return end
+	local st = State(g)
+	local best = 0
+	for _, s in ipairs(g.spots) do
+		local p = st.up[s] and 1 or st.chance[s] or 0
+		if p > best then best = p end
+	end
+	if best > 0 then
+		return 1 - 0.8 * best, 0.9 + 0.1 * best, 0.15 + 0.05 * best
+	end
+	local t = st.nextBack and max(0, 1 - (st.nextBack - time()) / st.T) or 0
+	return 1, 0.25 + 0.65 * t, 0.15
+end
+
+-- The links between a group's spots: { spotA, spotB } pairs, a spanning
+-- tree of the shortest ones.
+function ns:GroupLinks(g) return g.links end
+
+-- The part of segment (x0, y0)-(x1, y1) inside a circle of radius r around
+-- the origin (a square of half-side r if `square`), or nil if none.
+function ns:ClipSegment(x0, y0, x1, y1, r, square)
+	local dx, dy = x1 - x0, y1 - y0
+	local t0, t1 = 0, 1
+	if square then
+		-- Liang-Barsky against |x| <= r, |y| <= r
+		for _, pq in ipairs({ { -dx, x0 + r }, { dx, r - x0 }, { -dy, y0 + r }, { dy, r - y0 } }) do
+			local p, q = pq[1], pq[2]
+			if p == 0 then
+				if q < 0 then return end
+			else
+				local t = q / p
+				if p < 0 then
+					if t > t1 then return end
+					if t > t0 then t0 = t end
+				else
+					if t < t0 then return end
+					if t < t1 then t1 = t end
+				end
+			end
+		end
+	else
+		-- |P0 + t d|^2 = r^2
+		local a = dx * dx + dy * dy
+		local b = 2 * (x0 * dx + y0 * dy)
+		local c = x0 * x0 + y0 * y0 - r * r
+		if a == 0 then
+			if c > 0 then return end
+			return x0, y0, x1, y1
+		end
+		local disc = b * b - 4 * a * c
+		if disc < 0 then return end
+		local sq = disc ^ 0.5
+		t0, t1 = max(t0, (-b - sq) / (2 * a)), min(t1, (-b + sq) / (2 * a))
+		if t0 > t1 then return end
+	end
+	return x0 + t0 * dx, y0 + t0 * dy, x0 + t1 * dx, y0 + t1 * dy
 end
 
 ---------------------------------------------------------------------------

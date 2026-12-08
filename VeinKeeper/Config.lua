@@ -248,6 +248,9 @@ local function CreatePanel()
 	Check(RIGHT, -424, L["Spawn group predictions"], "pools",
 		L["Nearby spots of one kind can share their veins: a mined vein comes back at a random free spot of the group. Once your visits show it (/vk pool), each spot shows its chance of a vein instead of its own timer. /vk pools lists the groups near you."],
 		function() ns:Changed() end)
+	Check(RIGHT + 20, -448, L["Show groups on the minimap"], "poolLinks",
+		L["Lines between the spots of each shared spawn group on the minimap, in the group's colour: green when a vein is likely in it, yellow when unlikely, red to yellow while it waits for its next respawn."],
+		nil, "pools")
 
 	-- right: respawns and the minimap
 	Header(RIGHT, -36, L["Respawns & minimap"])
