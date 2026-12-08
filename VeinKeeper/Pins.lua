@@ -105,8 +105,10 @@ function ns:ShowTooltip(owner, spot, nearby, noClick)
 	tt:AddLine(self:NodeLabel(ore), c[1], c[2], c[3])
 
 	local r, g, b, ready = self:Freshness(spot)
+	local chest = self:IsChestSpot(spot)
 	if spot.last then
-		tt:AddDoubleLine(L["Last mined"], L["%s ago"]:format(self:FormatTime(time() - spot.last)), 1, 1, 1, r, g, b)
+		tt:AddDoubleLine(chest and L["Last opened"] or L["Last mined"], L["%s ago"]:format(self:FormatTime(time() - spot.last)),
+			1, 1, 1, r, g, b)
 	elseif spot.seenAt then
 		tt:AddLine(L["Seen on the minimap, not mined yet"], r, g, b)
 	else
@@ -145,11 +147,15 @@ function ns:ShowTooltip(owner, spot, nearby, noClick)
 
 	if next(spot.ores, next(spot.ores)) then -- more than one ore
 		tt:AddLine(" ")
-		tt:AddLine(L["Ores seen here:"], 1, 0.82, 0)
+		tt:AddLine(chest and L["Chests seen here:"] or L["Ores seen here:"], 1, 0.82, 0)
 		for name, count in pairs(spot.ores) do
 			local oc = self:NodeInfo(name).color
 			tt:AddDoubleLine(self:NodeLabel(name), count > 0 and count .. "x" or L["seen"], oc[1], oc[2], oc[3], GREY, GREY, GREY)
 		end
+	end
+	local lock = chest and self:NodeInfo(ore).lock
+	if lock then
+		tt:AddLine(L["Locked: Lockpicking %d or more (or a key)"]:format(lock), 0.8, 0.8, 0.9)
 	end
 	if not self:CanMine(spot) then
 		tt:AddLine(L["Needs Mining %d (you have %d)"]:format(self:MinSkill(spot), self:SkillRank()), 1, 0.3, 0.3)

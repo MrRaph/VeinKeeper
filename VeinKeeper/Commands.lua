@@ -16,6 +16,7 @@ local TOGGLES = {
 	button  = { "button", L["Minimap button"], function() ns:UpdateMinimapButton() end },
 	alert   = { "alert", L["Alert when passing a spot likely back"] },
 	sound   = { "alertSound", L["Alert sound"] },
+	chests  = { "chests", L["Chests"] },
 }
 
 -- /vk <word> <number> sets a number
@@ -41,6 +42,8 @@ local function Help()
 		{ "/vk map | minimap | icons | skill | seen | button", L["toggle a setting"] },
 		{ "/vk ready <minutes> | edge <0-10>", L["respawn until learned, rim pin count"] },
 		{ "/vk alert [yards] | sound", L["pass alert on / off, or its distance; its sound on / off"] },
+		{ "/vk chests", L["save and show treasure chests you open on / off"] },
+		{ "/vk fight | fight on | fight off", L["is there time to fight before the next vein near you is back?"] },
 		{ "/vk respawn", L["learned respawn times per ore"] },
 		{ "/vk pool | pool reset", L["what you find at saved spots: do veins come back where they were?"] },
 		{ "/vk yield | yield reset", L["average loot a visit per vein type, and this session's"] },
@@ -207,6 +210,13 @@ SlashCmdList.VEINKEEPER = function(msg)
 		ns:ShowImport()
 	elseif cmd == "near" then
 		Near()
+	elseif cmd == "fight" then
+		if arg == "on" or arg == "off" then
+			s.fightAdvice = arg == "on"
+			ns:Print("%s %s.", L["Fight advice near spots"], s.fightAdvice and ON or OFF)
+		else
+			ns:PrintFight()
+		end
 	elseif cmd == "zones" or cmd == "zone" then
 		ns:PrintZones(arg)
 	elseif cmd == "yield" then

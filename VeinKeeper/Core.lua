@@ -31,6 +31,10 @@ ns.DEFAULTS = {
 	alert = true,         -- say when you pass a spot likely back
 	alertSound = true,    -- with a sound
 	alertYards = 100,     -- within this many yards
+	-- chests (Chests.lua) and fight advice (Fight.lua)
+	chests = false,       -- save and show treasure chests you open
+	fightAdvice = true,   -- the "fight OK / hold" line near saved spots, and the warning on targeting
+	fightPos = false,     -- where that line was dragged: { point, relativePoint, x, y }
 	-- buttons
 	button = true,
 	buttonAngle = 215,

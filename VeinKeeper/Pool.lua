@@ -135,18 +135,22 @@ function ns:UpChance(spot)
 end
 
 -- The verdict, from all types together: which way the counts lean.
-local function Verdict(up, upN, early, earlyN)
+-- chests: the same in words for chests.
+local function Verdict(up, upN, early, earlyN, chests)
 	if upN < VERDICT_UP or earlyN < VERDICT_EARLY then
 		return L["not enough visits yet to tell (%d to likely-back spots, %d to others); keep mining and check again."]
 			:format(upN, earlyN)
 	end
 	local u, e = up / upN, early / earlyN
 	if u >= 0.75 and e <= 0.2 then
-		return L["veins mostly come back where they were: spot timers can be trusted."]
+		return chests and L["chests mostly come back where they were: spot timers can be trusted."]
+			or L["veins mostly come back where they were: spot timers can be trusted."]
 	elseif abs(u - e) < 0.2 then
-		return L["a spot's timer hardly changes the odds: veins come back across a shared pool, so check every spot you pass."]
+		return chests and L["a spot's timer hardly changes the odds: chests come back across their camp's spawn points, so check every spot you pass."]
+			or L["a spot's timer hardly changes the odds: veins come back across a shared pool, so check every spot you pass."]
 	end
-	return L["somewhere in between: timers help, but veins also come back elsewhere."]
+	return chests and L["somewhere in between: timers help, but chests also come back elsewhere."]
+		or L["somewhere in between: timers help, but veins also come back elsewhere."]
 end
 
 function ns:PrintPool()
@@ -164,21 +168,30 @@ function ns:PrintPool()
 		return a < b
 	end)
 	self:Print(L["what you found at saved spots (a visit counts once you come within %d yd):"], ARRIVE_YARDS)
-	local listed, total = {}, { 0, 0, 0, 0 }
+	-- veins and chests each get their own verdict: chests may well come back
+	-- across a camp's spawn points while veins don't
+	local listed, total, chests = {}, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }
 	for _, name in ipairs(names) do
 		local group = self:RespawnGroup(name)
 		if not listed[group[1]] then
 			listed[group[1]] = true
 			local c = GroupCounts(name)
-			for i = 1, 4 do total[i] = total[i] + c[i] end
+			local sum = self:IsChest(name) and chests or total
+			for i = 1, 4 do sum[i] = sum[i] + c[i] end
 			local labels = {}
 			for i, n in ipairs(group) do labels[i] = self:NodeLabel(n) end
 			print(("  %s: %s; %s"):format(table.concat(labels, " / "),
-				L["likely back: %d of %d had a vein (%d%%)"]:format(c[1], c[2], Pct(c[1], c[2])),
+				(self:IsChest(name) and L["likely back: %d of %d had a chest (%d%%)"] or L["likely back: %d of %d had a vein (%d%%)"])
+					:format(c[1], c[2], Pct(c[1], c[2])),
 				L["not back yet: %d of %d (%d%%)"]:format(c[3], c[4], Pct(c[3], c[4]))))
 		end
 	end
-	self:Print(Verdict(total[1], total[2], total[3], total[4]))
+	if total[2] + total[4] > 0 then
+		self:Print((chests[2] + chests[4] > 0 and L["veins: %s"] or "%s"):format(Verdict(total[1], total[2], total[3], total[4])))
+	end
+	if chests[2] + chests[4] > 0 then
+		self:Print(L["chests: %s"], Verdict(chests[1], chests[2], chests[3], chests[4], true))
+	end
 end
 
 StaticPopupDialogs.VEINKEEPER_POOL_RESET = {

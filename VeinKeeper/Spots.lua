@@ -92,12 +92,17 @@ end
 -- Ignore list and ore filter. The filter groups nodes by the ore they drop,
 -- so "Thorium Ore" covers small, rich, ooze and Hakkari veins.
 ---------------------------------------------------------------------------
+-- Chests all share one filter key.
+ns.CHEST_KEY = "chests"
+
 function ns:OreKey(name)
 	local n = self.NODES[name]
+	if n and n.chest then return self.CHEST_KEY end
 	return n and n.item or name
 end
 
 function ns:OreLabel(key)
+	if key == self.CHEST_KEY then return L["Chests"] end
 	if type(key) ~= "number" then return key end
 	local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(key)
 	if not name and GetItemInfo then name = GetItemInfo(key) end
@@ -131,13 +136,14 @@ end
 
 local function Passes(name)
 	if ns.db.ignore[name] then return false end
+	if not ns.db.settings.chests and ns:IsChest(name) then return false end
 	local only = ns.db.settings.only
 	return not only or ns:OreKey(name) == only
 end
 
 -- Hidden when no ore seen at the spot passes the ignore list and filter.
 function ns:IsShown(spot)
-	if not self.db.settings.only and not next(self.db.ignore) then return true end
+	if not self.db.settings.only and not next(self.db.ignore) and self.db.settings.chests then return true end
 	for name in pairs(spot.ores) do
 		if Passes(name) then return true end
 	end
@@ -461,9 +467,11 @@ end
 -- hovered positions are rough, so they get a wider net.
 local function Closest(wx, wy, inst, mapID, x, y, name, reach, accept, skip)
 	local best, bestD = nil, max(MERGE_YARDS, reach or 0)
+	local chest = ns:IsChest(name) -- chests and veins are never one spot
 	-- the nearest wins; between equally near ones, the first saved
 	local function Try(s, d)
 		if (d < bestD or (best and d == bestD and seq[s] < seq[best])) and not (skip and skip(s, d))
+			and ns:IsChest(s.lastOre) == chest
 			and (d < MERGE_YARDS or (s.ores[name] and (not accept or accept(s)))) then
 			best, bestD = s, d
 		end
@@ -559,7 +567,7 @@ local function NewSpot(mapID, x, y, wx, wy, inst, name, mined, now)
 		gx = mined and x or nil, gy = mined and y or nil, gN = mined and 1 or nil,
 	}
 	if indexed == #db.spots - 1 then Index(db.spots[#db.spots]) end -- else Near rebuilds
-	if mined and not db.seenNote then
+	if mined and not db.seenNote and not ns:IsChest(name) then
 		db.seenNote = true
 		ns:Print(L["saved your first vein (%s). Type /vk for options."], ns:NodeLabel(name))
 	end
@@ -687,7 +695,7 @@ end
 -- of the same ore within both errors are one vein: they average together.
 -- Seeing a vein is not a visit.
 function ns:RecordSeen(name, wx, wy, inst, mapID, x, y, slop, err)
-	if self.db.ignore[name] then return end
+	if self.db.ignore[name] or (self:IsChest(name) and not self.db.settings.chests) then return end
 	local now = time()
 	err = err or slop or SEEN_REACH
 	-- the same vein only if within this hover's error and the spot's, so a
@@ -761,7 +769,7 @@ function ns:RecordSeenAt(wx, wy, inst, err)
 	for _, s in ipairs(Near(wx, wy, inst)) do
 		local ignored = true
 		for n in pairs(s.ores) do
-			if not self.db.ignore[n] then ignored = false end
+			if not self.db.ignore[n] and (self.db.settings.chests or not self:IsChest(n)) then ignored = false end
 		end
 		if not ignored and sqrt((s.wx - wx) ^ 2 + (s.wy - wy) ^ 2) <= Gate(err, SpotErr(s)) then
 			if spot then return "two saved spots in reach: can't tell which" end

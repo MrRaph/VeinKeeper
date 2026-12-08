@@ -37,6 +37,12 @@ ORES = {
     "moonstone":    ("Greater Moonstone Formation",     (180, 200, 235), (250, 252, 255), "nodule",  {"glow": (170, 200, 255)}),
     "unknown":      ("Unknown Node",           (160, 160, 160), (230, 230, 230), "unknown", {}),
 }
+# treasure chests (VeinKeeper's chest category): wood colour, metal colour
+CHESTS = {
+    "chest":        ("Chest",                  (140, 90, 45),   (200, 170, 110), "chest",      {}),
+    "chest_large":  ("Large Chest",            (120, 75, 40),   (215, 220, 230), "chest",      {"bands": 3}),
+    "footlocker":   ("Footlocker",             (95, 100, 110),  (220, 190, 90),  "footlocker", {}),
+}
 OOZE = ["silver", "gold", "mithril", "truesilver", "thorium_small", "thorium_rich"]  # matches Wowhead's Ooze Covered nodes
 
 
@@ -71,7 +77,43 @@ def sparkle(d, x, y, r):
               fill=(255, 255, 255, 255))
 
 
+def draw_chest(col, metal, style, extra):
+    """A treasure chest (or a flatter footlocker) on the dark round backdrop."""
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = S / 2
+    d.ellipse([6, 6, S - 6, S - 6], fill=(22, 20, 24, 235))
+    w, top, lid, bottom = (96, 72, 112, 188) if style == "chest" else (104, 92, 124, 180)
+    x0, x1 = c - w, c + w
+    # body and lid, with an outline and a lighter top edge
+    d.rounded_rectangle([x0, lid, x1, bottom], 10, fill=col, outline=shade(col, 0.45), width=6)
+    if style == "chest":
+        d.chord([x0, top - 30, x1, lid + 30], 180, 360, fill=shade(col, 1.15), outline=shade(col, 0.45), width=6)
+        d.rectangle([x0 + 3, lid - 2, x1 - 3, lid + 4], fill=shade(col, 0.45))
+    else:
+        d.rounded_rectangle([x0, top, x1, lid + 4], 8, fill=shade(col, 1.15), outline=shade(col, 0.45), width=6)
+    # wood planks
+    for y in range(lid + 22, bottom - 10, 22):
+        d.line([(x0 + 10, y), (x1 - 10, y)], fill=shade(col, 0.75), width=3)
+    # metal bands and corners
+    bands = extra.get("bands", 2)
+    for i in range(bands):
+        bx = x0 + (i + 1) * (2 * w) / (bands + 1)
+        d.rectangle([bx - 8, (top - 26 if style == "chest" else top), bx + 8, bottom], fill=metal)
+    for bx in (x0 + 4, x1 - 22):
+        d.rectangle([bx, bottom - 22, bx + 18, bottom - 4], fill=metal)
+    # lock plate
+    d.rounded_rectangle([c - 18, lid - 10, c + 18, lid + 30], 5, fill=(240, 200, 70), outline=(110, 80, 20), width=4)
+    d.ellipse([c - 6, lid + 2, c + 6, lid + 14], fill=(40, 30, 10))
+    clip = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(clip).ellipse([6, 6, S - 6, S - 6], fill=255)
+    img.putalpha(ImageChops.multiply(img.getchannel("A"), clip))
+    return img.resize((64, 64), Image.LANCZOS)
+
+
 def draw_icon(key, label, col, hi, style, extra, ooze=False):
+    if style in ("chest", "footlocker"):
+        return draw_chest(col, hi, style, extra)
     rng = random.Random(key)
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -165,7 +207,7 @@ def ring():
 
 
 icons = []
-for key, (label, col, hi, style, extra) in ORES.items():
+for key, (label, col, hi, style, extra) in list(ORES.items()) + list(CHESTS.items()):
     im = draw_icon(key, label, col, hi, style, extra)
     im.save(os.path.join(OUT, key + ".tga"))
     icons.append((label, im))

@@ -26,12 +26,14 @@ Spots.lua
 Pins.lua
 Share.lua
 Yield.lua
+Chests.lua
 WorldMap.lua
 WorldMap.xml
 Route.lua
 Zones.lua
 Pool.lua
 Alert.lua
+Fight.lua
 Probe.lua
 Minimap.lua
 Buttons.lua

@@ -39,6 +39,17 @@ A lightweight World of Warcraft: Forever addon that remembers every ore vein you
 - Do veins come back where they were? Each time you pass within 12 yd of a saved spot, VeinKeeper notes whether it was likely back and whether you found a vein. `/vk pool` shows the hit rates and what they say about how the server respawns veins, and tooltips show the measured chance a vein is there now.
 - `/vk prune [days]`: delete spots visited only once and not seen for 30 days (or `[days]`).
 
+**Chests** (off until you turn them on: *Treasure chests* in the settings window, or `/vk chests`)
+- Opening a world treasure chest saves it: Battered, Solid and Dented Chests, the Large chests, footlockers and Buccaneer's Strongboxes (the list is in `Data.lua`, from Zephras' WoW Forever object database). It works in any client language.
+- Chests get their own pins and icons, a freshness ring and a learned respawn time per chest type. Their loot is counted in `/vk yield`, and they come with farm routes, `/vk next`, the pass alert and export.
+- Chests and veins are never merged into one spot. The ore filter has a single *Chests* entry (`/vk only chests`), and `/vk zones chests` ranks zones for chests.
+- Classic-style chests often come back at another spawn point of their camp. `/vk pool` gives chests their own verdict, so you can see how far a chest spot's timer can be trusted.
+
+**Fight advice**
+- While you wait near saved spots, a small line under the minimap says whether there's time to kill something before the next vein near you (within 150 yd) is back. *Mine first*: one is likely back now. *Fight OK*: the next is back later than one of your fights plus 10 s. *Hold*: it's back sooner, so a fight would still be going.
+- How long a fight takes is learned from yours: from entering combat to leaving it, the upper quartile of the last 20 fights (30 s until 3 are timed).
+- Targeting a monster when it says *Mine first* or *Hold* warns you once in chat. Drag the line to move it. `/vk fight` prints the advice and your fight time; `/vk fight off` turns it all off (or *Fight advice near spots* in the settings window).
+
 **Light on your game:** no work while you stand still, nothing while the world map is closed, and no libraries.
 
 ## Settings and commands
@@ -61,6 +72,8 @@ Open settings with `/vk`, the minimap button, the world map button (top right) o
 | `/vk map`, `minimap`, `icons`, `skill`, `seen`, `button` | Toggle a setting |
 | `/vk ready <minutes>`, `edge <0-10>` | Respawn timer, rim pin count |
 | `/vk alert [yards]`, `sound` | Pass alert on / off or its distance (30-300), its sound on / off |
+| `/vk chests` | Save and show treasure chests on / off |
+| `/vk fight` / `fight on \| off` | Is there time to fight before the next vein near you? / turn fight advice on or off |
 | `/vk inrange ring \| hide \| icon` | How spots in view look with Find Minerals on |
 | `/vk prune [days]` | Delete single-visit spots older than 30 days |
 | `/vk clear zone \| seen \| imported \| all` | Delete spots |

@@ -4,7 +4,7 @@ local _, ns = ...
 local L = ns.L
 
 local floor = math.floor
-local WIDTH, HEIGHT = 600, 502
+local WIDTH, HEIGHT = 600, 558
 local LEFT, RIGHT = 16, 312 -- column x offsets
 local COL_WIDTH = 272
 
@@ -239,6 +239,13 @@ local function CreatePanel()
 	Slider(LEFT, -318, L["World map icon size"], "worldSize", 8, 32, 1, L["%d px"])
 	Slider(LEFT, -360, L["Minimap icon size"], "minimapSize", 8, 24, 1, L["%d px"])
 
+	-- left, under the pins: chests and fight advice
+	Header(LEFT, -404, L["Chests & fights"])
+	Check(LEFT, -424, L["Treasure chests"], "chests",
+		L["Save chests you open (Battered Chest, Solid Chest, footlockers...) and show them like veins, with their own respawn times. /vk zones chests ranks zones for them."])
+	Check(LEFT, -448, L["Fight advice near spots"], "fightAdvice",
+		L["A line under the minimap while you wait near saved spots: whether a fight (timed from your own) ends before the next vein is back. Drag it to move it. Targeting a monster at the wrong moment warns you."])
+
 	-- right: respawns and the minimap
 	Header(RIGHT, -36, L["Respawns & minimap"])
 	Slider(RIGHT, -60, L["Respawn until learned"], "readyMin", 1, 60, 1, L["%d min"])
@@ -259,10 +266,10 @@ local function CreatePanel()
 	Slider(RIGHT, -360, L["Alert distance"], "alertYards", 30, 300, 10, L["%d yd"])
 
 	-- bottom: buttons
-	Header(LEFT, -416, L["Buttons"])
-	Header(RIGHT, -416, " ")
-	Check(LEFT, -436, L["Minimap button"], "button", nil, function() ns:UpdateMinimapButton() end)
-	Check(RIGHT, -436, L["World map button"], "mapButton", nil, function() ns:UpdateMapButton() end)
+	Header(LEFT, -484, L["Buttons"])
+	Header(RIGHT, -484, " ")
+	Check(LEFT, -504, L["Minimap button"], "button", nil, function() ns:UpdateMinimapButton() end)
+	Check(RIGHT, -504, L["World map button"], "mapButton", nil, function() ns:UpdateMapButton() end)
 
 	local import = CreateFrame("Button", NextName("Button"), panel, "UIPanelButtonTemplate")
 	import:SetSize(80, 22)

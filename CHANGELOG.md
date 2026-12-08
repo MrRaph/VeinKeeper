@@ -3,6 +3,15 @@
 ## Unreleased
 
 **New**
+- Treasure chests (off until you turn them on: *Treasure chests* in the settings window, or `/vk chests`). Opening a world chest saves it as a spot: Battered, Solid and Dented Chests, Large Battered, Solid, Iron Bound and Mithril Bound Chests, Battered, Waterlogged, Dented, Mossy and Scarlet Footlockers, and Buccaneer's Strongboxes. Object IDs come from Zephras' WoW Forever database, so this works in any client language.
+  - Chest pins have their own drawn icons and freshness ring, plus a respawn time learned per chest type. Tooltips say when a chest was last opened and the Lockpicking it needs.
+  - Chest loot counts in `/vk yield`. Chests join farm routes, `/vk next`, the pass alert and export.
+  - A chest and a vein are never merged into one spot. The ore filter groups every chest under *Chests* (`/vk only chests`), and `/vk zones chests` ranks zones for them.
+  - `/vk pool` gives chests their own verdict, since chests may come back across a camp's spawn points.
+- Fight advice: while you wait near saved spots, a line under the minimap says whether a fight would end before the next vein within 150 yd is back. It shows *Mine first* when one is likely back now, *Fight OK* when the next is back later than one of your fights plus 10 s, and *Hold* otherwise.
+  - How long your fights take is learned from your own: the upper quartile of the last 20, from entering combat to leaving it.
+  - Targeting an attackable monster when it says *Mine first* or *Hold* warns you once in chat (at most every 15 s, never in combat).
+  - The line can be dragged. `/vk fight` prints the advice; `/vk fight on | off` or *Fight advice near spots* in the settings window turns it on or off.
 - Where to farm: `/vk zones [ore]` ranks the zones you have spots in for an ore (or the ore filter's, or all), best first: spots you can mine there, the lap time of a farm loop through them (riding at 11 yd/s, plus 6 s a stop), veins an hour (each spot gives a vein every lap, or every respawn if the lap is quicker) and, once the vein types have yield counts, ore an hour. The zone you're in is highlighted.
 - Pass alert: when you come within 100 yd of a spot likely back, a chat line names it with its distance and direction, with a sound. Only spots you've mined or seen, that you can mine and that pass the ore filter; not stops of a running farm route, not in combat, on a flight path or while dead. A spot alerts once until it's mined again or a respawn has passed, and there's at most one alert every 10 s (the nearest, and how many more are near). Settings window: *Alert when passing a spot likely back*, *With a sound*, *Alert distance*; or `/vk alert`, `/vk alert <30-300>`, `/vk sound`.
 
