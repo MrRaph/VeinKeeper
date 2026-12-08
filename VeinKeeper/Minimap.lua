@@ -146,11 +146,11 @@ end
 -- Spawn group links: a line between linked spots of a pooled group, in the
 -- group's colour, under the pins and cut at the minimap's edge.
 ---------------------------------------------------------------------------
-local lines, linkHolder = {}, nil
+local linkLines, linkHolder = {}, nil
 local LINK_THICKNESS, LINK_ALPHA = 2, 0.8
 
 local function GetLine(i)
-	local l = lines[i]
+	local l = linkLines[i]
 	if l then return l end
 	if not linkHolder then
 		linkHolder = CreateFrame("Frame", nil, Minimap)
@@ -159,12 +159,12 @@ local function GetLine(i)
 	end
 	l = linkHolder:CreateLine(nil, "ARTWORK")
 	l:SetThickness(LINK_THICKNESS)
-	lines[i] = l
+	linkLines[i] = l
 	return l
 end
 
 local function HideLines(from)
-	for i = from, #lines do lines[i]:Hide() end
+	for i = from, #linkLines do linkLines[i]:Hide() end
 end
 
 -- posX, posY: spot -> minimap pixels from its centre (reused, not to
