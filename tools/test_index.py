@@ -26,6 +26,18 @@ end
 """
 
 
+def reference():
+    """The v1.2.10 tag, or in a clone without tags (a fork), the commit
+    titled "Version 1.2.10"."""
+    if subprocess.run(["git", "rev-parse", "-q", "--verify", "v1.2.10^{commit}"], capture_output=True).returncode == 0:
+        return "v1.2.10"
+    found = subprocess.run(["git", "log", "--format=%H", "--grep=^Version 1.2.10$", "-n", "1"],
+                           capture_output=True, text=True).stdout.strip()
+    if not found:
+        sys.exit("no v1.2.10 tag or \"Version 1.2.10\" commit (the Checks workflow fetches the whole history)")
+    return found
+
+
 def g(v):
     return "%.17g" % v
 
@@ -120,7 +132,7 @@ def ops(rnd, n, zones):
 
 
 def main():
-    ref = sys.argv[1] if len(sys.argv) > 1 else "v1.2.10"
+    ref = sys.argv[1] if len(sys.argv) > 1 else reference()
     old_spots = subprocess.run(["git", "show", ref + ":VeinKeeper/Spots.lua"], capture_output=True, text=True,
                                encoding="utf-8", check=True, cwd=sandbox.ROOT).stdout
     check = sandbox.Checks()

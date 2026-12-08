@@ -12,6 +12,8 @@ A lightweight World of Warcraft: Forever addon that remembers every ore vein you
 
 **By hand:** download `VeinKeeper-<version>-forever.zip` from [Releases](https://github.com/Phiir42/VeinKeeper/releases) and extract it into `World of Warcraft\_forever_\Interface\AddOns`.
 
+**Latest development build:** every push to `main` builds the addon zip (the *Package* workflow). Open the latest run under *Actions > Package* and download the `VeinKeeper-<version>-<commit>-forever` artifact; it unzips to a `VeinKeeper` folder for `Interface\AddOns`. Artifacts are kept 30 days and need a GitHub login to download.
+
 ## Features
 
 **Recording**
@@ -23,12 +25,14 @@ A lightweight World of Warcraft: Forever addon that remembers every ore vein you
 - The ring shows freshness: red when just mined, yellow when soon, green when likely back, blue when seen but never mined.
 - World map pins also appear on neighbouring zones and continent maps. Hover for ores seen, time since mined, fastest respawn seen, visits and distance. Click for a waypoint (TomTom if installed); shift + right-click forgets the spot.
 - On the minimap, the nearest far spots sit on the rim with their distance, limited to spots likely back within 500 yd by default.
+- Pass alert: a chat line and a sound when you come within 100 yd of a spot likely back, with its distance and direction ("likely back nearby: Mithril Deposit, 85 yd north-east."), so you can turn off for it while you're out for something else. Only spots you've mined or seen, that you can mine and that pass the ore filter; stops of a farm route are left to the route. Distance, sound or off in the settings window, or `/vk alert [yards]` and `/vk sound`.
 - With Find Minerals on, spots in view become hollow rings so the game's yellow dot shows inside when the vein is up.
 - Spots above your Mining skill are dimmed.
 
 **Tools**
 - `/vk route`, or a key under Key Bindings > AddOns: a farm route, a short loop through every spot in your zone you can mine, drawn on the world map. The waypoint moves on when you mine a stop, reach one that isn't back yet, or walk past one that was empty; veins you find on the way join the loop. Works with the ore filter.
 - `/vk next`, or a key under Key Bindings > AddOns: a waypoint to the nearest spot likely back. Ask again at an empty spot and it skips it.
+- Where to farm: `/vk zones [ore]` ranks the zones you have spots in by what a farm loop through them would give: spots you can mine, lap time (riding, plus a few seconds a stop), veins an hour from each spot's respawn, and ore an hour from your yield counts. For comparing zones, not a promise: it knows nothing of hills or other miners.
 - Ore filter: show just one ore, all its vein types together. Use the world map button's right-click menu, the settings window, or `/vk only thorium`.
 - Share spots: `/vk export` (or Export in the settings window) gives your spots as text to copy into Discord or a forum post; `/vk import` merges someone's text into yours. Only positions and ores travel, never your timers. New spots arrive as blue rings and become yours once you mine them; `/vk clear imported` removes the ones you never visited.
 - Yield: the loot of every vein you mine is counted per vein type. Tooltips show the average ore a visit once a type has 3 visits; `/vk yield` lists everything each type gives (stone and gems as a chance a visit) and this session's haul with ore an hour.
@@ -50,11 +54,13 @@ Open settings with `/vk`, the minimap button, the world map button (top right) o
 | `/vk respawn` | Learned respawn times, one line per group of vein types sharing spawn points |
 | `/vk pool` / `pool reset` | What you found at saved spots: do veins come back where they were? |
 | `/vk yield` / `yield reset` | Average loot a visit per vein type, and this session's |
+| `/vk zones [ore]` | Zones ranked by veins and ore an hour (the ore filter's ore if none given) |
 | `/vk near` | List the closest spots |
 | `/vk only <ore>` | Show one ore only (`/vk only all` to reset) |
 | `/vk ignore <node>` / `unignore <node>` | Stop / resume recording a node type |
 | `/vk map`, `minimap`, `icons`, `skill`, `seen`, `button` | Toggle a setting |
 | `/vk ready <minutes>`, `edge <0-10>` | Respawn timer, rim pin count |
+| `/vk alert [yards]`, `sound` | Pass alert on / off or its distance (30-300), its sound on / off |
 | `/vk inrange ring \| hide \| icon` | How spots in view look with Find Minerals on |
 | `/vk prune [days]` | Delete single-visit spots older than 30 days |
 | `/vk clear zone \| seen \| imported \| all` | Delete spots |

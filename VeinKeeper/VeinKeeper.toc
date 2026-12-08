@@ -29,7 +29,9 @@ Yield.lua
 WorldMap.lua
 WorldMap.xml
 Route.lua
+Zones.lua
 Pool.lua
+Alert.lua
 Probe.lua
 Minimap.lua
 Buttons.lua

@@ -37,7 +37,7 @@ read_globals = {
 	-- functions
 	"CollapseSkillHeader", "CreateFrame", "CreateFromMixins", "CreateVector2D", "debugprofilestop",
 	"ExpandSkillHeader", "canaccesstable", "canaccessvalue", "GetBuildInfo", "GetCVar", "GetCursorPosition", "hooksecurefunc",
-	"IsInInstance", "issecrettable", "GetItemIcon", "GetItemInfo", "GetLootSlotInfo",
+	"IsInInstance", "issecrettable", "PlaySound", "GetItemIcon", "GetItemInfo", "GetLootSlotInfo",
 	"GetLocale", "GetLootSlotLink", "GetLootSourceInfo", "GetMinimapShape", "GetNumLootItems", "GetNumSkillLines",
 	"GetPlayerFacing", "GetSkillLineInfo",
 	"GetSpellInfo", "GetSpellTexture", "GetTime", "GetTrackingTexture", "IsIndoors", "IsShiftKeyDown",
@@ -47,8 +47,8 @@ read_globals = {
 	-- frames, mixins and objects
 	"ChatFontNormal", "DEFAULT_CHAT_FRAME", "GameTooltip", "GameTooltipTextLeft1", "MapCanvasDataProviderMixin",
 	"MapCanvasPinMixin", "MenuUtil", "Minimap", "UIParent", "UiMapPoint", "WorldMapFrame",
-	-- strings
-	"CLOSE", "NO", "YES",
+	-- strings and constants
+	"CLOSE", "NO", "YES", "SOUNDKIT",
 	-- other addons
 	"TomTom",
 }

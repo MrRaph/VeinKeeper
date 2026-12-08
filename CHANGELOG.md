@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**New**
+- Where to farm: `/vk zones [ore]` ranks the zones you have spots in for an ore (or the ore filter's, or all), best first: spots you can mine there, the lap time of a farm loop through them (riding at 11 yd/s, plus 6 s a stop), veins an hour (each spot gives a vein every lap, or every respawn if the lap is quicker) and, once the vein types have yield counts, ore an hour. The zone you're in is highlighted.
+- Pass alert: when you come within 100 yd of a spot likely back, a chat line names it with its distance and direction, with a sound. Only spots you've mined or seen, that you can mine and that pass the ore filter; not stops of a running farm route, not in combat, on a flight path or while dead. A spot alerts once until it's mined again or a respawn has passed, and there's at most one alert every 10 s (the nearest, and how many more are near). Settings window: *Alert when passing a spot likely back*, *With a sound*, *Alert distance*; or `/vk alert`, `/vk alert <30-300>`, `/vk sound`.
+
+**Changed**
+- Finding the spots near you over more than 80 yd uses the spatial index instead of looking at every saved spot.
+- French translation of the new text; the other languages show it in English until translated.
+
 ## 1.2.19
 
 **Changed**

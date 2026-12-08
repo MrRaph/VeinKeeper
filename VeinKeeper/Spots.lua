@@ -418,12 +418,14 @@ end
 local function BySeq(a, b) return seq[a] < seq[b] end
 
 -- Spots with a world position on continent `inst` within CELL yards of wx,
--- wy (and some a little further), in saved order if `ordered`.
-local function Near(wx, wy, inst, ordered)
+-- wy (and some a little further), in saved order if `ordered`. span: how
+-- many cells out to look (default 1: within CELL yards).
+local function Near(wx, wy, inst, ordered, span)
 	Fresh()
+	span = span or 1
 	local cx, cy, list = floor(wx / CELL), floor(wy / CELL), {}
-	for i = -1, 1 do
-		for j = -1, 1 do
+	for i = -span, span do
+		for j = -span, span do
 			local c = cells[Key(inst, cx + i, cy + j)]
 			if c then
 				for s in pairs(c) do list[#list + 1] = s end
@@ -434,8 +436,8 @@ local function Near(wx, wy, inst, ordered)
 	return list
 end
 
--- Shown spots within r yards of a world position, for other files (a full
--- scan when r is beyond the index's reach).
+-- Shown spots within r yards of a world position, for other files (the
+-- index's cells out to r; a full scan when r is far beyond them).
 function ns:SpotsNear(wx, wy, inst, r)
 	local out = {}
 	local function Try(s)
@@ -444,8 +446,8 @@ function ns:SpotsNear(wx, wy, inst, r)
 			if dx * dx + dy * dy < r * r then out[#out + 1] = s end
 		end
 	end
-	if r <= CELL then
-		for _, s in ipairs(Near(wx, wy, inst)) do Try(s) end
+	if r <= 4 * CELL then
+		for _, s in ipairs(Near(wx, wy, inst, false, math.ceil(r / CELL))) do Try(s) end
 	else
 		for _, s in ipairs(self.db.spots) do Try(s) end
 	end
