@@ -80,6 +80,12 @@ function ns:FightAdvice()
 		if (spot.last or spot.seenAt) and self:CanMine(spot) then
 			local d = ((spot.wx - wx) ^ 2 + (spot.wy - wy) ^ 2) ^ 0.5
 			local wait = self:WaitChecked(spot)
+			-- a pooled spot that only might have a vein: count on its group's
+			-- next respawn instead (none due: every vein is accounted for)
+			local chance = self:Chance(spot)
+			if wait <= 0 and chance and chance < 0.5 then
+				wait = select(3, self:PoolInfo(spot)) or HORIZON + 1
+			end
 			if wait <= 0 then
 				if not upD or d < upD then upSpot, upD = spot, d end
 			elseif not soonWait or wait < soonWait then

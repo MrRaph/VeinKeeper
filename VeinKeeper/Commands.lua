@@ -46,6 +46,7 @@ local function Help()
 		{ "/vk fight | fight on | fight off", L["is there time to fight before the next vein near you is back?"] },
 		{ "/vk respawn", L["learned respawn times per ore"] },
 		{ "/vk pool | pool reset", L["what you find at saved spots: do veins come back where they were?"] },
+		{ "/vk pools | pools on | pools off", L["spawn groups near you: nearby spots sharing veins, and where one likely is"] },
 		{ "/vk yield | yield reset", L["average loot a visit per vein type, and this session's"] },
 		{ "/vk inrange ring | hide | icon", L["spots in view with Find Minerals on"] },
 		{ "/vk prune [days]", L["delete single-visit spots older than [30] days"] },
@@ -96,10 +97,14 @@ local function Near()
 	for i = 1, min(5, #list) do
 		local s = list[i].spot
 		local state
+		local chance = ns:Chance(s)
 		if ns:Wait(s) <= 0 then
 			state = "|cff40ff40" .. L["likely up"] .. "|r"
-		else
+			if chance and chance < 1 then state = L["%d%% chance"]:format(floor(chance * 100 + 0.5)) end
+		elseif s.last then
 			state = L["mined %s ago"]:format(ns:FormatTime(time() - s.last))
+		else
+			state = L["back in %s"]:format(ns:FormatTime(ns:Wait(s)))
 		end
 		print(("  %s - %s - %s"):format(ns:NodeLabel(ns:DisplayOre(s)), L["%d yd"]:format(list[i].d), state))
 	end
@@ -221,6 +226,14 @@ SlashCmdList.VEINKEEPER = function(msg)
 		ns:PrintZones(arg)
 	elseif cmd == "yield" then
 		if arg == "reset" then StaticPopup_Show("VEINKEEPER_YIELD_RESET") else ns:PrintYield() end
+	elseif cmd == "pools" or cmd == "groups" then
+		if arg == "on" or arg == "off" then
+			s.pools = arg == "on"
+			ns:Print("%s %s.", L["Spawn group predictions"], s.pools and ON or OFF)
+			ns:Changed()
+		else
+			ns:PrintPools()
+		end
 	elseif cmd == "pool" then
 		if arg == "reset" then StaticPopup_Show("VEINKEEPER_POOL_RESET") else ns:PrintPool() end
 	elseif cmd == "respawn" then

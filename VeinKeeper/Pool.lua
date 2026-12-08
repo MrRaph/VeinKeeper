@@ -43,12 +43,16 @@ local function Finish(spot, hit)
 	local state = visiting[spot]
 	visiting[spot], cooling[spot] = nil, true
 	local c = Counts(spot.lastOre)
-	if state == "up" then
-		c[2] = c[2] + 1
-		if hit then c[1] = c[1] + 1 end
+	-- the same per spot, for its spawn group's own verdict (Pools.lua)
+	local pv = spot.pv or { 0, 0, 0, 0 }
+	spot.pv = pv
+	local i = state == "up" and 1 or 3
+	c[i + 1], pv[i + 1] = c[i + 1] + 1, pv[i + 1] + 1
+	if hit then
+		c[i], pv[i] = c[i] + 1, pv[i] + 1
 	else
-		c[4] = c[4] + 1
-		if hit then c[3] = c[3] + 1 end
+		spot.emptyAt = time() -- came and saw nothing there
+		ns:Fire("VK_EMPTY", spot)
 	end
 end
 
@@ -76,7 +80,8 @@ local function Tick()
 	end
 	for _, spot in ipairs(ns:SpotsNear(wx, wy, inst, ARRIVE_YARDS)) do
 		if not visiting[spot] and not cooling[spot] and ns:CanMine(spot) then
-			visiting[spot] = ns:Wait(spot) <= 0 and "up" or "early"
+			-- by the spot's own timer: the pool model must not judge its own evidence
+			visiting[spot] = ns:TimerWait(spot) <= 0 and "up" or "early"
 		end
 	end
 end
@@ -129,23 +134,40 @@ local function Pct(hits, n) return n > 0 and floor(hits / n * 100 + 0.5) or 0 en
 function ns:UpChance(spot)
 	local c = GroupCounts(spot.lastOre)
 	local hits, n
-	if self:Wait(spot) <= 0 then hits, n = c[1], c[2] else hits, n = c[3], c[4] end
+	if self:TimerWait(spot) <= 0 then hits, n = c[1], c[2] else hits, n = c[3], c[4] end
 	if n < MIN_CHANCE_VISITS then return end
 	return Pct(hits, n), n
+end
+
+-- Which way counts lean: "fixed" (veins come back where they were), "pool"
+-- (a spot's timer hardly matters), "mixed", or nil without enough visits.
+local function Lean(up, upN, early, earlyN, needUp, needEarly)
+	if upN < (needUp or VERDICT_UP) or earlyN < (needEarly or VERDICT_EARLY) then return end
+	local u, e = up / upN, early / earlyN
+	if u >= 0.75 and e <= 0.2 then return "fixed" end
+	if abs(u - e) < 0.2 then return "pool" end
+	return "mixed"
+end
+ns.PoolLean = Lean
+
+-- The lean for a vein type's respawn group from all your visits, or nil.
+function ns:PoolMode(name)
+	local c = GroupCounts(name)
+	return Lean(c[1], c[2], c[3], c[4])
 end
 
 -- The verdict, from all types together: which way the counts lean.
 -- chests: the same in words for chests.
 local function Verdict(up, upN, early, earlyN, chests)
-	if upN < VERDICT_UP or earlyN < VERDICT_EARLY then
+	local lean = Lean(up, upN, early, earlyN)
+	if not lean then
 		return L["not enough visits yet to tell (%d to likely-back spots, %d to others); keep mining and check again."]
 			:format(upN, earlyN)
 	end
-	local u, e = up / upN, early / earlyN
-	if u >= 0.75 and e <= 0.2 then
+	if lean == "fixed" then
 		return chests and L["chests mostly come back where they were: spot timers can be trusted."]
 			or L["veins mostly come back where they were: spot timers can be trusted."]
-	elseif abs(u - e) < 0.2 then
+	elseif lean == "pool" then
 		return chests and L["a spot's timer hardly changes the odds: chests come back across their camp's spawn points, so check every spot you pass."]
 			or L["a spot's timer hardly changes the odds: veins come back across a shared pool, so check every spot you pass."]
 	end
@@ -199,6 +221,8 @@ StaticPopupDialogs.VEINKEEPER_POOL_RESET = {
 	button1 = YES, button2 = NO,
 	OnAccept = function()
 		wipe(ns.db.visits)
+		for _, s in ipairs(ns.db.spots) do s.pv = nil end
+		ns:Changed()
 		ns:Print(L["visit counts cleared."])
 	end,
 	timeout = 0, whileDead = true, hideOnEscape = true,

@@ -32,6 +32,7 @@ WorldMap.xml
 Route.lua
 Zones.lua
 Pool.lua
+Pools.lua
 Alert.lua
 Fight.lua
 Probe.lua

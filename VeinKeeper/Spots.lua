@@ -304,36 +304,57 @@ end
 
 function ns:SpotRespawn(spot) return SpotRespawn(spot) end
 
--- Seconds until the spot is likely back (<= 0: likely up now). A vein seen
--- on the minimap since it was last mined counts as up.
-function ns:Wait(spot)
+-- Seconds until the spot is likely back by its own timer (<= 0: likely up
+-- now), as if every vein came back where it was. A vein seen on the minimap
+-- since it was last mined counts as up.
+function ns:TimerWait(spot)
 	if SeenUp(spot) or not spot.last then return 0 end -- never mined: imported
 	return SpotRespawn(spot) - (time() - spot.last)
 end
 
+-- Seconds until the spot is likely back: by its spawn group's state when
+-- it's part of a pooled group (Pools.lua), else by its own timer.
+function ns:Wait(spot)
+	local wait = self.PoolWait and self:PoolWait(spot)
+	if wait then return wait end
+	return self:TimerWait(spot)
+end
+
 -- Spots found empty this session (by /vk next or a farm route): skipped for
--- one respawn timer from then.
+-- one respawn timer from then. Saved too (emptyAt), for spawn groups.
 local checked = setmetatable({}, { __mode = "k" }) -- spot -> time() found empty
 
-function ns:MarkEmpty(spot) checked[spot] = time() end
+function ns:MarkEmpty(spot)
+	local now = time()
+	checked[spot], spot.emptyAt = now, now
+	self:Fire("VK_EMPTY", spot)
+end
 
--- Wait, counting a spot found empty as mined then.
+-- Wait, counting a spot found empty as mined then. A pooled spot's wait
+-- already counts it.
 function ns:WaitChecked(spot)
 	local wait = self:Wait(spot)
 	local t = checked[spot]
-	if t then wait = max(wait, SpotRespawn(spot) - (time() - t)) end
+	if t and not (self.IsPooled and self:IsPooled(spot)) then
+		wait = max(wait, SpotRespawn(spot) - (time() - t))
+	end
 	return wait
 end
 
 -- r, g, b, ready. Red right after mining, fading to yellow, then green;
--- blue for a spot only ever seen on the minimap.
+-- blue for a spot only ever seen on the minimap. A pooled spot that may
+-- have a vein goes from yellow (unlikely) to green (likely) by its chance.
 function ns:Freshness(spot)
 	local wait = self:Wait(spot)
 	if wait <= 0 then
+		local chance = self.Chance and self:Chance(spot)
+		if chance and chance < 1 then
+			return 1 - 0.8 * chance, 0.9 + 0.1 * chance, 0.15 + 0.05 * chance, true
+		end
 		if not spot.last then return 0.35, 0.7, 1, true end
 		return 0.2, 1, 0.2, true
 	end
-	local t = 1 - wait / SpotRespawn(spot)
+	local t = max(0, 1 - wait / SpotRespawn(spot))
 	return 1, 0.25 + 0.65 * t, 0.15, false
 end
 
@@ -444,6 +465,18 @@ end
 
 -- Shown spots within r yards of a world position, for other files (the
 -- index's cells out to r; a full scan when r is far beyond them).
+-- Every spot (shown or not) within r <= 4 * CELL yards of a world position.
+function ns:SpotsAround(wx, wy, inst, r)
+	local out = {}
+	for _, s in ipairs(Near(wx, wy, inst, false, math.ceil(r / CELL))) do
+		if s.wx and s.inst == inst then
+			local dx, dy = s.wx - wx, s.wy - wy
+			if dx * dx + dy * dy < r * r then out[#out + 1] = s end
+		end
+	end
+	return out
+end
+
 function ns:SpotsNear(wx, wy, inst, r)
 	local out = {}
 	local function Try(s)
@@ -557,12 +590,26 @@ local function Gate(a, b)
 	return min(SEEN_REACH, max(GATE_MIN, GATE_K * sqrt(a * a + b * b)))
 end
 
+-- Mining times kept per spot (spot.mt), for spawn groups (Pools.lua).
+local MINED_KEEP = 8
+
+local function AddMined(spot, t)
+	local mt = spot.mt
+	if not mt then
+		mt = {}
+		spot.mt = mt
+	end
+	mt[#mt + 1] = t
+	while #mt > MINED_KEEP do table.remove(mt, 1) end
+end
+
 local function NewSpot(mapID, x, y, wx, wy, inst, name, mined, now)
 	local db = ns.db
 	db.spots[#db.spots + 1] = {
 		map = mapID, x = x, y = y, wx = wx, wy = wy, inst = inst,
 		ores = { [name] = mined and 1 or 0 }, lastOre = name, first = now,
 		last = mined and now or nil, seenAt = not mined and now or nil,
+		mt = mined and { now } or nil,
 		visits = mined and 1 or 0, taps = mined and 1 or 0,
 		gx = mined and x or nil, gy = mined and y or nil, gN = mined and 1 or nil,
 	}
@@ -634,6 +681,7 @@ function ns:Record(name, guid)
 	elseif not spot.ores[name] then
 		spot.ores[name] = 1
 	end
+	if newVisit or firstMine then AddMined(spot, now) end
 	spot.taps = spot.taps + 1
 	spot.last = now
 	spot.lastOre = name
@@ -853,6 +901,16 @@ local function MergeMinedDuplicates()
 				a.first, a.last = min(a.first, b.first), max(a.last, b.last)
 				a.minGap = (a.minGap and b.minGap) and min(a.minGap, b.minGap) or a.minGap or b.minGap
 				a.seenAt = max(a.seenAt or 0, b.seenAt or 0)
+				if b.emptyAt then a.emptyAt = max(a.emptyAt or 0, b.emptyAt) end
+				if b.mt then
+					for _, t in ipairs(b.mt) do AddMined(a, t) end
+					table.sort(a.mt)
+					while #a.mt > MINED_KEEP do table.remove(a.mt, 1) end
+				end
+				if b.pv then
+					a.pv = a.pv or { 0, 0, 0, 0 }
+					for i = 1, 4 do a.pv[i] = a.pv[i] + b.pv[i] end
+				end
 				if b.gN then
 					local n = (a.gN or 0) + b.gN
 					a.gx = ((a.gx or 0) * (a.gN or 0) + b.gx * b.gN) / n
@@ -1011,21 +1069,30 @@ function ns:Next()
 	if self:RouteActive() then return self:RouteSkip() end
 	local wx, wy, inst = self:PlayerWorld()
 	if not wx then return self:Print(L["no position here."]) end
-	local best, bestD, soonest
+	local best, bestD, bestScore, soonest
+	local list = {}
 	for _, s in ipairs(self.db.spots) do
 		if s.wx and s.inst == inst and self:IsShown(s) and self:CanMine(s) then
 			local dx, dy = s.wx - wx, s.wy - wy
-			local d = sqrt(dx * dx + dy * dy)
-			local wait = self:WaitChecked(s)
-			if wait <= 0 and d < AT_SPOT_YARDS then
-				self:MarkEmpty(s)
-				wait = SpotRespawn(s)
-			end
-			if wait <= 0 then
-				if not bestD or d < bestD then best, bestD = s, d end
-			elseif not soonest or wait < soonest then
-				soonest = wait
-			end
+			list[#list + 1] = { s, sqrt(dx * dx + dy * dy) }
+		end
+	end
+	-- the spot you stand at had nothing (first, so spawn groups count it)
+	for _, e in ipairs(list) do
+		if e[2] < AT_SPOT_YARDS and self:WaitChecked(e[1]) <= 0 then
+			self:MarkEmpty(e[1])
+			e.empty = true
+		end
+	end
+	for _, e in ipairs(list) do
+		local s, d = e[1], e[2]
+		local wait = e.empty and max(SpotRespawn(s), self:WaitChecked(s)) or self:WaitChecked(s)
+		if wait <= 0 then
+			-- a pooled spot counts as far as its chance makes it
+			local score = d / max(self:Chance(s) or 1, 0.1)
+			if not bestScore or score < bestScore then best, bestD, bestScore = s, d, score end
+		elseif not soonest or wait < soonest then
+			soonest = wait
 		end
 	end
 	if best then

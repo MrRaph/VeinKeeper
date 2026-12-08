@@ -70,7 +70,7 @@ local function Tick()
 	local due = {}
 	for _, spot in ipairs(ns:SpotsNear(wx, wy, inst, s.alertYards)) do
 		if (spot.last or spot.seenAt) and ns:CanMine(spot) and not ns:RouteStop(spot)
-			and ns:WaitChecked(spot) <= 0 and Due(spot, now) then
+			and ns:WaitChecked(spot) <= 0 and (ns:Chance(spot) or 1) >= 0.5 and Due(spot, now) then
 			local dx, dy = spot.wx - wx, spot.wy - wy
 			local d = (dx * dx + dy * dy) ^ 0.5
 			if d < CLOSE then
