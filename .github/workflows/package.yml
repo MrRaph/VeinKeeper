@@ -1,0 +1,45 @@
+# On every push to main (or by hand from the Actions tab): build the addon
+# zip with tools/build.py, the same as a release, and keep it as a workflow
+# artifact for 30 days, named VeinKeeper-<.toc version>-<commit>-forever.
+#
+# GitHub always serves an artifact as a zip, so the built zip is unpacked
+# into a staging folder and that is uploaded: the download is then the addon
+# zip itself (a VeinKeeper\ folder to extract into Interface\AddOns), not a
+# zip inside a zip.
+name: Package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build
+        id: build
+        run: |
+          python tools/build.py
+          version=$(sed -n 's/^## Version:[[:space:]]*//p' VeinKeeper/VeinKeeper.toc | tr -d '\r')
+          echo "name=VeinKeeper-${version}-${GITHUB_SHA::7}-forever" >> "$GITHUB_OUTPUT"
+          mkdir package
+          unzip -q VeinKeeper.zip -d package
+          test -f package/VeinKeeper/VeinKeeper.toc
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.build.outputs.name }}
+          path: package/
+          if-no-files-found: error
+          retention-days: 30

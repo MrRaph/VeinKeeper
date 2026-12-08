@@ -12,6 +12,8 @@ A lightweight World of Warcraft: Forever addon that remembers every ore vein you
 
 **By hand:** download `VeinKeeper-<version>-forever.zip` from [Releases](https://github.com/Phiir42/VeinKeeper/releases) and extract it into `World of Warcraft\_forever_\Interface\AddOns`.
 
+**Latest development build:** every push to `main` builds the addon zip (the *Package* workflow). Open the latest run under *Actions > Package* and download the `VeinKeeper-<version>-<commit>-forever` artifact; it unzips to a `VeinKeeper` folder for `Interface\AddOns`. Artifacts are kept 30 days and need a GitHub login to download.
+
 ## Features
 
 **Recording**
