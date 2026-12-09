@@ -3,8 +3,9 @@
 -- point of its group, so a spot's own timer says little. Pool.lua measures
 -- whether that happens; this file predicts from it.
 --
--- A group: saved spots of one respawn group (types sharing spawn points;
--- chests apart) linked by chains of spots within LINK_YARDS of each other.
+-- A group: saved veins (of any ore: a zone's spawn points often take turns
+-- between ores; chests apart) linked by chains of spots within the link
+-- distance (setting poolLink) of each other.
 -- It's treated as pooled when your visits there (or, before there are
 -- enough, to every spot of its types) show that a spot's timer hardly
 -- changes the odds of finding a vein. Otherwise every spot keeps its timer.
@@ -27,7 +28,6 @@ local L = ns.L
 
 local floor, max, min, sort = math.floor, math.max, math.min, table.sort
 
-local LINK_YARDS = 75 -- spots this close (or chained so) share veins
 local LOCAL_N = 5     -- visits each way before a group's own visits decide
 local MIN_WAIT = 60   -- a known-empty spot with no respawn due: check again then
 
@@ -36,12 +36,14 @@ local nextDue     -- the soonest respawn a group's state is waiting for
 local stateAt, gen = {}, 0 -- per group: { gen, second, state }
 
 local function Kind(s)
-	if ns:IsChest(s.lastOre) then return ns.CHEST_KEY end
-	return ns:RespawnGroup(s.lastOre)[1]
+	return ns:IsChest(s.lastOre) and ns.CHEST_KEY or "veins"
 end
 
+local builtLink -- the link distance the groups were built with
+
 local function Build()
-	groups = {}
+	groups, builtLink = {}, ns.db.settings.poolLink
+	wipe(stateAt)
 	local parent = {}
 	local function Root(s)
 		while parent[s] ~= s do
@@ -62,7 +64,7 @@ local function Build()
 	local pairs_ = {}
 	for _, s in ipairs(list) do
 		local kind = Kind(s)
-		for _, t in ipairs(ns:SpotsAround(s.wx, s.wy, s.inst, LINK_YARDS)) do
+		for _, t in ipairs(ns:SpotsAround(s.wx, s.wy, s.inst, ns.db.settings.poolLink)) do
 			if order[t] and order[t] > order[s] and Kind(t) == kind then
 				pairs_[#pairs_ + 1] = { s, t, (s.wx - t.wx) ^ 2 + (s.wy - t.wy) ^ 2 }
 			end
@@ -105,7 +107,7 @@ ns:On("VK_MINED", function() gen = gen + 1 end)
 ns:On("VK_LOADED", function() groups = nil end)
 
 function ns:SpawnGroup(spot)
-	if not groups then Build() end
+	if not groups or builtLink ~= ns.db.settings.poolLink then Build() end
 	return groups[spot]
 end
 
@@ -126,7 +128,17 @@ function ns:GroupMode(g)
 	local c = LocalCounts(g)
 	local lean = self.PoolLean(c[1], c[2], c[3], c[4], LOCAL_N, LOCAL_N)
 	if lean then return lean, true end
-	return self:PoolMode(g.spots[1].lastOre), false
+	-- every respawn group of types in it, from all your visits
+	local sum, seen = { 0, 0, 0, 0 }, {}
+	for _, s in ipairs(g.spots) do
+		local key = self:RespawnGroup(s.lastOre)[1]
+		if not seen[key] then
+			seen[key] = true
+			local cnt = self:PoolCounts(s.lastOre)
+			for i = 1, 4 do sum[i] = sum[i] + cnt[i] end
+		end
+	end
+	return self.PoolLean(sum[1], sum[2], sum[3], sum[4]), false
 end
 
 -- Cached until a visit ends or spots change (groups are rebuilt then).
@@ -149,7 +161,14 @@ local function State(g)
 	local now = time()
 	local c = stateAt[g]
 	if c and c[1] == gen and c[2] == now then return c[3] end
-	local T = ns:Respawn(g.spots[1].lastOre)
+	-- the group's respawn: the quickest learned among its types (else the
+	-- setting's)
+	local T
+	for _, s in ipairs(g.spots) do
+		local sec, n = ns:Respawn(s.lastOre)
+		if n > 0 and (not T or sec < T) then T = sec end
+	end
+	T = T or ns:Respawn(g.spots[1].lastOre)
 	local events = {} -- { time, spot }
 	for _, s in ipairs(g.spots) do
 		for _, t in ipairs(Mined(s)) do events[#events + 1] = { t, s } end
@@ -275,6 +294,18 @@ function ns:GroupColor(g)
 	return 1, 0.25 + 0.65 * t, 0.15
 end
 
+-- How to draw a group's links: r, g, b, a, or nil not to. Shared groups in
+-- their colour; groups whose visits don't tell yet in faint grey, so you
+-- see them before the evidence is in; groups whose visits say every spot
+-- keeps its own vein aren't drawn.
+local UNSURE = { 0.85, 0.85, 0.85, 0.45 }
+function ns:GroupDraw(g)
+	if #g.spots < 2 or not self.db.settings.pools then return end
+	local r, gr, b = self:GroupColor(g)
+	if r then return r, gr, b, 0.8 end
+	if not self:GroupMode(g) then return UNSURE[1], UNSURE[2], UNSURE[3], UNSURE[4] end
+end
+
 -- The links between a group's spots: { spotA, spotB } pairs, a spanning
 -- tree of the shortest ones.
 function ns:GroupLinks(g) return g.links end
@@ -327,7 +358,7 @@ local function Pct(p) return floor(p * 100 + 0.5) end
 function ns:PrintPools()
 	local wx, wy, inst = self:PlayerWorld()
 	if not wx then return self:Print(L["no position here."]) end
-	if not groups then Build() end
+	if not groups or builtLink ~= ns.db.settings.poolLink then Build() end
 	-- groups with a spot on this continent, nearest first
 	local seen, list = {}, {}
 	for s, g in pairs(groups) do
@@ -342,13 +373,24 @@ function ns:PrintPools()
 		end
 	end
 	if #list == 0 then
-		return self:Print(L["no spawn groups here yet: they're saved spots of one kind within %d yd of each other."], LINK_YARDS)
+		return self:Print(L["no spawn groups here yet: they're saved spots of one kind within %d yd of each other."], self.db.settings.poolLink)
 	end
 	sort(list, function(a, b) return a.d < b.d end)
-	self:Print(L["spawn groups near you (spots within %d yd of each other):"], LINK_YARDS)
+	self:Print(L["spawn groups near you (spots within %d yd of each other):"], self.db.settings.poolLink)
 	for i = 1, min(8, #list) do
 		local g, d = list[i].g, list[i].d
-		local label = g.kind == self.CHEST_KEY and L["Chests"] or self:NodeLabel(g.kind)
+		local label = L["Chests"]
+		if g.kind ~= self.CHEST_KEY then
+			local names, seen = {}, {}
+			for _, s in ipairs(g.spots) do
+				if not seen[s.lastOre] then
+					seen[s.lastOre] = true
+					names[#names + 1] = self:NodeLabel(s.lastOre)
+				end
+			end
+			table.sort(names)
+			label = table.concat(names, " / ")
+		end
 		local mode, own = self:GroupMode(g)
 		local how
 		if not self.db.settings.pools then

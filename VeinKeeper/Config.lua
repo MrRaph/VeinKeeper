@@ -4,7 +4,7 @@ local _, ns = ...
 local L = ns.L
 
 local floor = math.floor
-local WIDTH, HEIGHT = 600, 558
+local WIDTH, HEIGHT = 600, 598
 local LEFT, RIGHT = 16, 312 -- column x offsets
 local COL_WIDTH = 272
 
@@ -251,6 +251,7 @@ local function CreatePanel()
 	Check(RIGHT + 20, -448, L["Show groups on the minimap"], "poolLinks",
 		L["Lines between the spots of each shared spawn group on the minimap, in the group's colour: green when a vein is likely in it, yellow when unlikely, red to yellow while it waits for its next respawn."],
 		nil, "pools")
+	Slider(RIGHT, -478, L["Spawn group link distance"], "poolLink", 30, 300, 10, L["%d yd"])
 
 	-- right: respawns and the minimap
 	Header(RIGHT, -36, L["Respawns & minimap"])
@@ -272,10 +273,10 @@ local function CreatePanel()
 	Slider(RIGHT, -360, L["Alert distance"], "alertYards", 30, 300, 10, L["%d yd"])
 
 	-- bottom: buttons
-	Header(LEFT, -484, L["Buttons"])
-	Header(RIGHT, -484, " ")
-	Check(LEFT, -504, L["Minimap button"], "button", nil, function() ns:UpdateMinimapButton() end)
-	Check(RIGHT, -504, L["World map button"], "mapButton", nil, function() ns:UpdateMapButton() end)
+	Header(LEFT, -524, L["Buttons"])
+	Header(RIGHT, -524, " ")
+	Check(LEFT, -544, L["Minimap button"], "button", nil, function() ns:UpdateMinimapButton() end)
+	Check(RIGHT, -544, L["World map button"], "mapButton", nil, function() ns:UpdateMapButton() end)
 
 	local import = CreateFrame("Button", NextName("Button"), panel, "UIPanelButtonTemplate")
 	import:SetSize(80, 22)

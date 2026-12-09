@@ -127,6 +127,9 @@ local function GroupCounts(name)
 	return t
 end
 
+-- The counts for a type's respawn group, for other files.
+function ns:PoolCounts(name) return GroupCounts(name) end
+
 local function Pct(hits, n) return n > 0 and floor(hits / n * 100 + 0.5) or 0 end
 
 -- The measured chance a vein is at this spot now, by whether it's likely

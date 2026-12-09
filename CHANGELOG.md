@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**Changed (spawn groups)**
+- Groups are drawn on the minimap as soon as there are 2 linked spots, in faint grey until your visits tell whether they share their veins; then in the group's colour. Groups whose visits say every spot keeps its own vein aren't drawn.
+- A group takes veins of every ore (a zone's spawn points often take turns between ores); chests still have their own groups. `/vk pools` names the ores in each group, and its respawn is the quickest learned among them.
+- Spots link within 100 yd (was 75), set with *Spawn group link distance* in the settings window or `/vk links <30-300>`.
+
 **New**
 - Treasure chests (off until you turn them on: *Treasure chests* in the settings window, or `/vk chests`). Opening a world chest saves it as a spot: Battered, Solid and Dented Chests, Large Battered, Solid, Iron Bound and Mithril Bound Chests, Battered, Waterlogged, Dented, Mossy and Scarlet Footlockers, and Buccaneer's Strongboxes. Object IDs come from Zephras' WoW Forever database, so this works in any client language.
   - Chest pins have their own drawn icons and freshness ring, plus a respawn time learned per chest type. Tooltips say when a chest was last opened and the Lockpicking it needs.

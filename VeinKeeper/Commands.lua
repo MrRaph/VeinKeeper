@@ -25,6 +25,7 @@ local NUMBERS = {
 	ready = { "readyMin", 1, 1440, L["Respawn until learned: %d min"] },
 	edge  = { "edgeCount", 0, 10, L["Far spots on the minimap rim: %d"] },
 	alert = { "alertYards", 30, 300, L["Alert for spots within %d yd"] },
+	links = { "poolLink", 30, 300, L["Spawn groups link spots within %d yd"] },
 }
 
 local function Help()
@@ -49,6 +50,7 @@ local function Help()
 		{ "/vk pool | pool reset", L["what you find at saved spots: do veins come back where they were?"] },
 		{ "/vk pools | pools on | pools off", L["spawn groups near you: nearby spots sharing veins, and where one likely is"] },
 		{ "/vk links", L["spawn group lines on the minimap on / off"] },
+		{ "/vk links <30-300>", L["how close spots must be (yd) to join a spawn group"] },
 		{ "/vk yield | yield reset", L["average loot a visit per vein type, and this session's"] },
 		{ "/vk inrange ring | hide | icon", L["spots in view with Find Minerals on"] },
 		{ "/vk prune [days]", L["delete single-visit spots older than [30] days"] },
