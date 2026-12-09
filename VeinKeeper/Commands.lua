@@ -18,6 +18,7 @@ local TOGGLES = {
 	sound   = { "alertSound", L["Alert sound"] },
 	chests  = { "chests", L["Chests"] },
 	links   = { "poolLinks", L["Show groups on the minimap"] },
+	panel   = { "panel", L["Respawn window"], function() ns:UpdatePanel() end },
 }
 
 -- /vk <word> <number> sets a number
@@ -26,6 +27,7 @@ local NUMBERS = {
 	edge  = { "edgeCount", 0, 10, L["Far spots on the minimap rim: %d"] },
 	alert = { "alertYards", 30, 300, L["Alert for spots within %d yd"] },
 	links = { "poolLink", 30, 300, L["Spawn groups link spots within %d yd"] },
+	panel = { "panelYards", 50, 1000, L["Respawn window: spots within %d yd"] },
 }
 
 local function Help()
@@ -47,6 +49,7 @@ local function Help()
 		{ "/vk chests", L["save and show treasure chests you open on / off"] },
 		{ "/vk fight | fight on | fight off", L["is there time to fight before the next vein near you is back?"] },
 		{ "/vk respawn", L["learned respawn times per ore"] },
+		{ "/vk panel | panel <yards>", L["respawn window: spawn groups and spots near you, and when they're back"] },
 		{ "/vk log | log on | log off | log clear", L["journal of what happens at your spots, saved for analysis"] },
 		{ "/vk pool | pool reset", L["what you find at saved spots: do veins come back where they were?"] },
 		{ "/vk pools | pools on | pools off", L["spawn groups near you: nearby spots sharing veins, and where one likely is"] },

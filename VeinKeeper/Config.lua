@@ -245,6 +245,9 @@ local function CreatePanel()
 		L["Save chests you open (Battered Chest, Solid Chest, footlockers...) and show them like veins, with their own respawn times. /vk zones chests ranks zones for them."])
 	Check(LEFT, -448, L["Fight advice near spots"], "fightAdvice",
 		L["A line under the minimap while you wait near saved spots: whether a fight (timed from your own) ends before the next vein is back. Drag it to move it. Targeting a monster at the wrong moment warns you."])
+	Check(LEFT, -472, L["Respawn window"], "panel",
+		L["A small window listing the spawn groups and spots near you: which are up, and when the others are likely back. Drag it to move it. /vk panel <yards> sets how far it looks."],
+		function() ns:UpdatePanel() end)
 	Check(RIGHT, -424, L["Spawn group predictions"], "pools",
 		L["Nearby spots of one kind can share their veins: a mined vein comes back at a random free spot of the group. Once your visits show it (/vk pool), each spot shows its chance of a vein instead of its own timer. /vk pools lists the groups near you."],
 		function() ns:Changed() end)

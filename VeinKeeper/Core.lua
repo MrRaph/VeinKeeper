@@ -39,7 +39,11 @@ ns.DEFAULTS = {
 	pools = true,         -- predict pooled spawn groups (spots sharing their veins) from your visits
 	poolLinks = true,     -- draw spawn groups' links on the minimap
 	poolLink = 100,       -- yd: spots this close (or chained so) form a spawn group
-	log = false,          -- keep a journal of what happens at spots (Log.lua)
+	log = false,
+	-- the respawn window (Panel.lua)
+	panel = false,        -- shown
+	panelYards = 300,     -- lists spots within this many yards
+	panelPos = false,     -- where it was dragged: { point, relativePoint, x, y }          -- keep a journal of what happens at spots (Log.lua)
 	-- buttons
 	button = true,
 	buttonAngle = 215,
