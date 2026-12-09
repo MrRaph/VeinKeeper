@@ -69,6 +69,9 @@ jobs:
       - name: Spawn group tests
         run: python tools/test_pools.py
 
+      - name: Journal
+        run: python tools/test_log.py
+
       - name: Translations
         run: |
           python tools/locales.py

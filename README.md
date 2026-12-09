@@ -66,6 +66,7 @@ Open settings with `/vk`, the minimap button, the world map button (top right) o
 | `/vk respawn` | Learned respawn times, one line per group of vein types sharing spawn points |
 | `/vk pool` / `pool reset` | What you found at saved spots: do veins come back where they were? |
 | `/vk pools` / `pools on` / `pools off` | Spawn groups near you: nearby spots sharing veins, and where one likely is |
+| `/vk log` / `log on` / `log off` / `log clear` | Journal of what happens at your spots (mined, seen, found empty, visits), saved in `WTF/Account/<account>/SavedVariables/VeinKeeper.lua` for analysis |
 | `/vk links` / `links <30-300>` | Spawn group lines on the minimap on / off; how close spots must be to join a group (yd) |
 | `/vk yield` / `yield reset` | Average loot a visit per vein type, and this session's |
 | `/vk zones [ore]` | Zones ranked by veins and ore an hour (the ore filter's ore if none given) |

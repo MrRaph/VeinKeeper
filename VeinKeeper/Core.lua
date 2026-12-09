@@ -39,6 +39,7 @@ ns.DEFAULTS = {
 	pools = true,         -- predict pooled spawn groups (spots sharing their veins) from your visits
 	poolLinks = true,     -- draw spawn groups' links on the minimap
 	poolLink = 100,       -- yd: spots this close (or chained so) form a spawn group
+	log = false,          -- keep a journal of what happens at spots (Log.lua)
 	-- buttons
 	button = true,
 	buttonAngle = 215,
@@ -155,6 +156,7 @@ ns:On("ADDON_LOADED", function(name)
 	db.names = db.names or {} -- node names in the client's language -> English (learned when mining)
 	db.visits = db.visits or {} -- node name -> what visits to saved spots found (see Pool.lua)
 	db.yield = db.yield or {} -- node name -> loot counts (see Yield.lua)
+	db.log = db.log or {} -- the journal, when on (see Log.lua)
 	db.respawn = db.respawn or {} -- ore -> recent respawn upper bounds in seconds (see Spots.lua)
 	db.settings = db.settings or {}
 	for k in pairs(db.settings) do

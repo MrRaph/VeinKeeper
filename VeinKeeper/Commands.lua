@@ -47,6 +47,7 @@ local function Help()
 		{ "/vk chests", L["save and show treasure chests you open on / off"] },
 		{ "/vk fight | fight on | fight off", L["is there time to fight before the next vein near you is back?"] },
 		{ "/vk respawn", L["learned respawn times per ore"] },
+		{ "/vk log | log on | log off | log clear", L["journal of what happens at your spots, saved for analysis"] },
 		{ "/vk pool | pool reset", L["what you find at saved spots: do veins come back where they were?"] },
 		{ "/vk pools | pools on | pools off", L["spawn groups near you: nearby spots sharing veins, and where one likely is"] },
 		{ "/vk links", L["spawn group lines on the minimap on / off"] },
@@ -230,6 +231,8 @@ SlashCmdList.VEINKEEPER = function(msg)
 		ns:PrintZones(arg)
 	elseif cmd == "yield" then
 		if arg == "reset" then StaticPopup_Show("VEINKEEPER_YIELD_RESET") else ns:PrintYield() end
+	elseif cmd == "log" then
+		ns:LogCommand(arg)
 	elseif cmd == "pools" or cmd == "groups" then
 		if arg == "on" or arg == "off" then
 			s.pools = arg == "on"

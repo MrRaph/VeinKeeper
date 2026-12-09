@@ -18,6 +18,15 @@ L["%dd"] = "%d天"
 L["pins on."] = "标记已开启。"
 L["pins off."] = "标记已关闭。"
 
+-- Log.lua
+--L["journal on: what happens at your spots is saved in VeinKeeper.lua (SavedVariables) at logout or /reload."] = ""
+--L["journal off (its %d lines are kept; /vk log clear deletes them)."] = ""
+--L["journal cleared."] = ""
+--L["journal %s: %d lines%s. /vk log on | off | clear"] = ""
+L["on"] = "开启"
+L["off"] = "关闭"
+--L[", the oldest %s ago"] = ""
+
 -- Spots.lua
 --L["Chests"] = ""
 L["saved your first vein (%s). Type /vk for options."] = "已保存你的第一个矿点（%s）。输入 /vk 查看选项。"
@@ -263,8 +272,6 @@ L["Your spots (those shown, with the ore filter) as text to copy and share. /vk 
 L["%d spots saved   /vk help for commands"] = "已保存%d个矿点   输入 /vk help 查看命令"
 
 -- Commands.lua
-L["on"] = "开启"
-L["off"] = "关闭"
 L["Dimming spots above your skill"] = "淡化高于你技能的矿点"
 L["Saving veins hovered on the minimap"] = "保存小地图上悬停的矿脉"
 --L["Alert sound"] = ""
@@ -288,6 +295,7 @@ L["respawn until learned, rim pin count"] = "学得前的刷新时间、边缘�
 --L["save and show treasure chests you open on / off"] = ""
 --L["is there time to fight before the next vein near you is back?"] = ""
 L["learned respawn times per ore"] = "各矿石已学得的刷新时间"
+--L["journal of what happens at your spots, saved for analysis"] = ""
 L["what you find at saved spots: do veins come back where they were?"] = "在已保存矿点的发现：矿脉是否在原处刷新？"
 --L["spawn groups near you: nearby spots sharing veins, and where one likely is"] = ""
 --L["spawn group lines on the minimap on / off"] = ""

@@ -18,6 +18,15 @@ L["%dd"] = "%d일"
 L["pins on."] = "핀 켜짐."
 L["pins off."] = "핀 꺼짐."
 
+-- Log.lua
+--L["journal on: what happens at your spots is saved in VeinKeeper.lua (SavedVariables) at logout or /reload."] = ""
+--L["journal off (its %d lines are kept; /vk log clear deletes them)."] = ""
+--L["journal cleared."] = ""
+--L["journal %s: %d lines%s. /vk log on | off | clear"] = ""
+L["on"] = "켜짐"
+L["off"] = "꺼짐"
+--L[", the oldest %s ago"] = ""
+
 -- Spots.lua
 --L["Chests"] = ""
 L["saved your first vein (%s). Type /vk for options."] = "첫 광맥을 저장했습니다 (%s). 옵션은 /vk를 입력하세요."
@@ -263,8 +272,6 @@ L["Your spots (those shown, with the ore filter) as text to copy and share. /vk 
 L["%d spots saved   /vk help for commands"] = "저장된 지점 %d개   명령어는 /vk help"
 
 -- Commands.lua
-L["on"] = "켜짐"
-L["off"] = "꺼짐"
 L["Dimming spots above your skill"] = "숙련도보다 높은 지점 흐리게 표시"
 L["Saving veins hovered on the minimap"] = "미니맵에서 마우스를 올린 광맥 저장"
 --L["Alert sound"] = ""
@@ -288,6 +295,7 @@ L["respawn until learned, rim pin count"] = "학습 전 재생성 시간, 가장
 --L["save and show treasure chests you open on / off"] = ""
 --L["is there time to fight before the next vein near you is back?"] = ""
 L["learned respawn times per ore"] = "광석별 학습된 재생성 시간"
+--L["journal of what happens at your spots, saved for analysis"] = ""
 L["what you find at saved spots: do veins come back where they were?"] = "저장된 지점에서 발견한 것: 광맥이 원래 자리에 재생성되는지 확인"
 --L["spawn groups near you: nearby spots sharing veins, and where one likely is"] = ""
 --L["spawn group lines on the minimap on / off"] = ""

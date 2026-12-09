@@ -18,6 +18,15 @@ L["%dd"] = "%dT"
 L["pins on."] = "Markierungen an."
 L["pins off."] = "Markierungen aus."
 
+-- Log.lua
+--L["journal on: what happens at your spots is saved in VeinKeeper.lua (SavedVariables) at logout or /reload."] = ""
+--L["journal off (its %d lines are kept; /vk log clear deletes them)."] = ""
+--L["journal cleared."] = ""
+--L["journal %s: %d lines%s. /vk log on | off | clear"] = ""
+L["on"] = "an"
+L["off"] = "aus"
+--L[", the oldest %s ago"] = ""
+
 -- Spots.lua
 --L["Chests"] = ""
 L["saved your first vein (%s). Type /vk for options."] = "erstes Vorkommen gespeichert (%s). /vk für Optionen."
@@ -263,8 +272,6 @@ L["Your spots (those shown, with the ore filter) as text to copy and share. /vk 
 L["%d spots saved   /vk help for commands"] = "%d Vorkommen gespeichert   /vk help für Befehle"
 
 -- Commands.lua
-L["on"] = "an"
-L["off"] = "aus"
 L["Dimming spots above your skill"] = "Vorkommen über deiner Fertigkeit abdunkeln"
 L["Saving veins hovered on the minimap"] = "Überfahrene Vorkommen der Minikarte speichern"
 --L["Alert sound"] = ""
@@ -288,6 +295,7 @@ L["respawn until learned, rim pin count"] = "Respawn bis gelernt, Anzahl am Rand
 --L["save and show treasure chests you open on / off"] = ""
 --L["is there time to fight before the next vein near you is back?"] = ""
 L["learned respawn times per ore"] = "gelernte Respawnzeiten pro Erz"
+--L["journal of what happens at your spots, saved for analysis"] = ""
 L["what you find at saved spots: do veins come back where they were?"] = "was du bei gespeicherten Vorkommen findest: wachsen sie dort nach, wo sie waren?"
 --L["spawn groups near you: nearby spots sharing veins, and where one likely is"] = ""
 --L["spawn group lines on the minimap on / off"] = ""

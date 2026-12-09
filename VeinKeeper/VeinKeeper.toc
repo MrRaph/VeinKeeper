@@ -21,6 +21,7 @@ Locales\zhCN.lua
 Locales\zhTW.lua
 Locales\Check.lua
 Core.lua
+Log.lua
 Data.lua
 Spots.lua
 Pins.lua

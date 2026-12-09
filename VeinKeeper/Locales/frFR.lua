@@ -18,6 +18,15 @@ L["%dd"] = "%d j"
 L["pins on."] = "marqueurs affichés."
 L["pins off."] = "marqueurs masqués."
 
+-- Log.lua
+L["journal on: what happens at your spots is saved in VeinKeeper.lua (SavedVariables) at logout or /reload."] = "journal activé : ce qui se passe à vos emplacements est enregistré dans VeinKeeper.lua (SavedVariables) à la déconnexion ou au /reload."
+L["journal off (its %d lines are kept; /vk log clear deletes them)."] = "journal désactivé (ses %d lignes sont conservées ; /vk log clear les supprime)."
+L["journal cleared."] = "journal vidé."
+L["journal %s: %d lines%s. /vk log on | off | clear"] = "journal %s : %d lignes%s. /vk log on | off | clear"
+L["on"] = "activé"
+L["off"] = "désactivé"
+L[", the oldest %s ago"] = ", la plus ancienne il y a %s"
+
 -- Spots.lua
 L["Chests"] = "Coffres"
 L["saved your first vein (%s). Type /vk for options."] = "premier gisement enregistré (%s). Tapez /vk pour les options."
@@ -263,8 +272,6 @@ L["Your spots (those shown, with the ore filter) as text to copy and share. /vk 
 L["%d spots saved   /vk help for commands"] = "%d emplacements enregistrés   /vk help pour les commandes"
 
 -- Commands.lua
-L["on"] = "activé"
-L["off"] = "désactivé"
 L["Dimming spots above your skill"] = "Atténuation au-delà de votre compétence"
 L["Saving veins hovered on the minimap"] = "Enregistrement des gisements survolés sur la minicarte"
 L["Alert sound"] = "Son d'alerte"
@@ -288,6 +295,7 @@ L["pass alert on / off, or its distance; its sound on / off"] = "alerte de passa
 L["save and show treasure chests you open on / off"] = "enregistrer et afficher les coffres que vous ouvrez (activé / désactivé)"
 L["is there time to fight before the next vein near you is back?"] = "avez-vous le temps de combattre avant le retour du prochain gisement proche ?"
 L["learned respawn times per ore"] = "temps de réapparition appris par minerai"
+L["journal of what happens at your spots, saved for analysis"] = "journal de ce qui se passe à vos emplacements, enregistré pour analyse"
 L["what you find at saved spots: do veins come back where they were?"] = "ce que vous trouvez aux emplacements enregistrés : les gisements reviennent-ils là où ils étaient ?"
 L["spawn groups near you: nearby spots sharing veins, and where one likely is"] = "groupes d'apparition proches : emplacements qui partagent leurs gisements, et où il y en a sans doute un"
 L["spawn group lines on the minimap on / off"] = "lignes des groupes d'apparition sur la minicarte activées / désactivées"

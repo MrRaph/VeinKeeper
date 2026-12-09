@@ -327,6 +327,7 @@ local checked = setmetatable({}, { __mode = "k" }) -- spot -> time() found empty
 function ns:MarkEmpty(spot)
 	local now = time()
 	checked[spot], spot.emptyAt = now, now
+	self:Log("empty", spot, nil, nil, "checked")
 	self:Fire("VK_EMPTY", spot)
 end
 
@@ -658,6 +659,7 @@ function ns:Record(name, guid)
 		NewSpot(mapID, x, y, wx, wy, inst, name, true, now)
 		local new = self.db.spots[#self.db.spots]
 		if guid then nodeAt[new] = guid end
+		self:Log("mine", new, name, guid, "new")
 		Absorb(new)
 		self:Changed()
 		return self:Fire("VK_MINED", new)
@@ -684,6 +686,7 @@ function ns:Record(name, guid)
 		spot.ores[name] = 1
 	end
 	if newVisit or firstMine then AddMined(spot, now) end
+	self:Log("mine", spot, name, guid, (newVisit or firstMine) and "visit" or "tap")
 	spot.taps = spot.taps + 1
 	spot.last = now
 	spot.lastOre = name
@@ -765,6 +768,7 @@ function ns:RecordSeen(name, wx, wy, inst, mapID, x, y, slop, err)
 		NewSpot(mapID, x, y, wx, wy, inst, name, false, now)
 		local new = self.db.spots[#self.db.spots]
 		AddHover(new, x, y, err)
+		self:Log("seen", new, name, nil, "new")
 		Absorb(new)
 		return self:Changed()
 	end
@@ -786,6 +790,7 @@ function ns:RecordSeen(name, wx, wy, inst, mapID, x, y, slop, err)
 	-- the first sighting since it was mined: it was back by now
 	if spot.last and not wasUp then Learn(name, now - spot.last) end
 	spot.seenAt = now
+	self:Log("seen", spot, name, nil, "hover")
 	if not spot.ores[name] then
 		spot.ores[name] = 0
 		if not spot.last then spot.lastOre = name end
@@ -836,6 +841,7 @@ function ns:RecordSeenAt(wx, wy, inst, err)
 	local learned = spot.last and not wasUp and OneGroup(spot)
 	if learned then Learn(spot.lastOre, now - spot.last) end
 	spot.seenAt = now
+	self:Log("seen", spot, nil, nil, "ring")
 	if not wasUp then self:Restyle() end
 	return ("marked a saved %s spot up%s"):format(spot.lastOre, learned and ", a respawn sample" or "")
 end
@@ -904,6 +910,7 @@ local function MergeMinedDuplicates()
 				a.minGap = (a.minGap and b.minGap) and min(a.minGap, b.minGap) or a.minGap or b.minGap
 				a.seenAt = max(a.seenAt or 0, b.seenAt or 0)
 				if b.emptyAt then a.emptyAt = max(a.emptyAt or 0, b.emptyAt) end
+				a.lid = a.lid or b.lid -- its journal number (Log.lua)
 				if b.mt then
 					for _, t in ipairs(b.mt) do AddMined(a, t) end
 					table.sort(a.mt)

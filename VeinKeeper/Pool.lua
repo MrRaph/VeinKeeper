@@ -46,6 +46,7 @@ local function Finish(spot, hit)
 	-- the same per spot, for its spawn group's own verdict (Pools.lua)
 	local pv = spot.pv or { 0, 0, 0, 0 }
 	spot.pv = pv
+	ns:Log("visit", spot, nil, nil, state .. (hit and "+" or "-"))
 	local i = state == "up" and 1 or 3
 	c[i + 1], pv[i + 1] = c[i + 1] + 1, pv[i + 1] + 1
 	if hit then
