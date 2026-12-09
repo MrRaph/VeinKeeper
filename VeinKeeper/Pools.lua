@@ -381,10 +381,10 @@ function ns:PrintPools()
 		local g, d = list[i].g, list[i].d
 		local label = L["Chests"]
 		if g.kind ~= self.CHEST_KEY then
-			local names, seen = {}, {}
+			local names, named = {}, {}
 			for _, s in ipairs(g.spots) do
-				if not seen[s.lastOre] then
-					seen[s.lastOre] = true
+				if not named[s.lastOre] then
+					named[s.lastOre] = true
 					names[#names + 1] = self:NodeLabel(s.lastOre)
 				end
 			end
