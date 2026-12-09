@@ -248,6 +248,8 @@ local function CreatePanel()
 	Check(LEFT, -472, L["Respawn window"], "panel",
 		L["A small window listing the spawn groups and spots near you: which are up, and when the others are likely back. Drag it to move it. /vk panel <yards> sets how far it looks."],
 		function() ns:UpdatePanel() end)
+	Check(LEFT, -496, L["Journal for analysis"], "log",
+		L["Keeps one line per thing that happens at your spots (mined, seen on the minimap, found empty, a visit with or without a vein) in VeinKeeper.lua, the SavedVariables file, written at logout or /reload. The latest 5000 lines are kept. Same as /vk log on | off; /vk log clear empties it."])
 	Check(RIGHT, -424, L["Spawn group predictions"], "pools",
 		L["Nearby spots of one kind can share their veins: a mined vein comes back at a random free spot of the group. Once your visits show it (/vk pool), each spot shows its chance of a vein instead of its own timer. /vk pools lists the groups near you."],
 		function() ns:Changed() end)

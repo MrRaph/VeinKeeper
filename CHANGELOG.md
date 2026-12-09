@@ -7,7 +7,7 @@
   - A shared group shows its best chance of a vein, or its next respawn.
   - A group not known yet shows how many of its spots are up by their own timers, or the soonest back.
   - A lone spot shows *up*, or when it's back.
-- Journal (off until `/vk log on`): one line per thing that happens at a saved spot (mined, with the node's spawn ID; seen on the minimap; found empty; a visit with or without a vein), kept in the SavedVariables file for looking into how a zone's veins come and go. The latest 5000 lines are kept. `/vk log` shows its state, `/vk log off` stops it, `/vk log clear` empties it. The line format is described at the top of `Log.lua`.
+- Journal (off until `/vk log on`): one line per thing that happens at a saved spot (mined, with the node's spawn ID; seen on the minimap; found empty; a visit with or without a vein), kept in the SavedVariables file for looking into how a zone's veins come and go. The latest 5000 lines are kept. `/vk log` shows its state, `/vk log off` stops it, `/vk log clear` empties it. The line format is described at the top of `Log.lua`. It can also be turned on and off with *Journal for analysis* in the settings window.
 
 **Changed (spawn groups)**
 - Groups are drawn on the minimap as soon as there are 2 linked spots, in faint grey until your visits tell whether they share their veins; then in the group's colour. Groups whose visits say every spot keeps its own vein aren't drawn.
