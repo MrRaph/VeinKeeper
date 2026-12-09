@@ -61,10 +61,26 @@ def main():
     # range
     check(len(rows(60)) == 1, "a smaller range lists less")
 
-    # the window itself: built and filled without errors
+    # the window: the fight advice first, then the rows
+    def text():
+        t = lua.eval("ns:PanelText()")
+        return list(t.values()) if t else None
+    G.player.x, G.player.y = 0.2, 0.15
+    lua.execute("ns.db.settings.panel = true ns.db.settings.fightAdvice = true ns:UpdatePanel()")
+    t = text()
+    check(t and "Mine first" in t[0] and len(t) == 3, "fight advice on the first line, then the rows (%s)" % t)
+    lua.execute("ns.db.settings.fightAdvice = false ns:UpdatePanel()")
+    t = text()
+    check(t and len(t) == 2 and "Mine first" not in t[0], "fight advice off: just the rows (%s)" % t)
+    lua.execute("ns.db.settings.panel = false ns.db.settings.fightAdvice = true ns:UpdatePanel()")
+    t = text()
+    check(t and len(t) == 1 and "Mine first" in t[0], "list off: the fight advice alone (%s)" % t)
+    G.player.x, G.player.y = 0.9, 0.1
+    lua.execute("ns:UpdatePanel()")
+    check(text() is None, "list off and nothing near: hidden")
     lua.execute("ns.db.settings.panel = true ns:UpdatePanel()")
-    lua.execute("ns.db.settings.panel = false ns:UpdatePanel()")
-    check(True, "the window updates")
+    t = text()
+    check(t and len(t) == 1 and "no saved spots" in t[0], "list on, nothing near: says so (%s)" % t)
     return check.finish()
 
 

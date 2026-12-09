@@ -25,7 +25,7 @@ local function Obj()
     return function(self, ...)
       if k == "GetSize" then return 1000, 1000 end
       if k == "CreateLine" or k == "CreateTexture" or k == "CreateFontString" then
-        local o = Obj(); o.shown = false
+        local o = Obj(); o.shown = false; o.kind = k
         o.Show = function(s) s.shown = true end
         o.Hide = function(s) s.shown = false end
         made = made or {}; made[#made + 1] = o

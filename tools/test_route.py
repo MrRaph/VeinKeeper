@@ -138,7 +138,7 @@ def main():
 
     # world map: one line per leg of the loop
     n_stops = lua.eval("(select(2, ns:RouteStop(ns.db.spots[1])))")
-    shown = lua.eval("function() local n = 0 for _, o in ipairs(made or {}) do if o.shown then n = n + 1 end end return n, #(made or {}) end")
+    shown = lua.eval("function() local n = 0 for _, o in ipairs(made or {}) do if o.shown and o.kind == 'CreateLine' then n = n + 1 end end return n, #(made or {}) end")
     lua.execute("WorldMapFrame.provider:RefreshAllData()")
     vis, total = shown()
     check(vis == n_stops, "world map draws one line per leg (%d lines, %d stops)" % (vis, n_stops))

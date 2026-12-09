@@ -9,16 +9,14 @@
 --   "up"   one is likely back now: mine it before you pull anything;
 --   "ok"   the soonest is back later than a fight plus MARGIN: go ahead;
 --   "hold" the soonest is back sooner: wait for it, or the fight overlaps.
--- A small movable line under the minimap shows it while there are spots
--- around you (drag to move it), and targeting a monster you could attack
--- when it says "up" or "hold" warns you once in chat. /vk fight prints it;
--- /vk fight on | off turns it all on or off.
---
--- Cost: a once-a-second check of the spots around you while it's on.
+-- The respawn window (Panel.lua) shows it on its first line while there are
+-- spots around you, and targeting a monster you could attack when it says
+-- "up" or "hold" warns you once in chat. /vk fight prints it; /vk fight
+-- on | off turns it all on or off.
 local _, ns = ...
 local L = ns.L
 
-local floor, max, min = math.floor, math.max, math.min
+local floor, min = math.floor, math.min
 
 local NEAR_YARDS = 150
 local MARGIN = 10        -- s between the end of a fight and a respawn
@@ -27,7 +25,6 @@ local FIGHTS_KEEP, FIGHTS_MIN = 20, 3
 local DEFAULT_FIGHT = 30 -- s until FIGHTS_MIN fights are timed
 local SHORTEST, LONGEST = 3, 600 -- s: shorter or longer "fights" aren't kept
 local WARN_GAP = 15      -- s between two warnings on targeting
-local TICK = 1
 
 local function Now() return GetTime and GetTime() or time() end
 
@@ -168,67 +165,4 @@ ns:On("PLAYER_TARGET_CHANGED", function()
 		ns:Print(L["careful: %s is back in %s, %d yd away, and a fight takes you ~%s."], ore, ns:FormatTime(wait),
 			floor(d), ns:FormatTime(fight))
 	end
-end)
-
----------------------------------------------------------------------------
--- The line under the minimap
----------------------------------------------------------------------------
-local frame
-
-local function Place()
-	frame:ClearAllPoints()
-	local p = ns.db.settings.fightPos
-	if type(p) == "table" then
-		frame:SetPoint(p[1], UIParent, p[2], p[3], p[4])
-	else
-		frame:SetPoint("TOP", Minimap, "BOTTOM", 0, -28)
-	end
-end
-
-local function Frame()
-	if frame then return frame end
-	frame = CreateFrame("Frame", "VeinKeeperFightAdvice", UIParent)
-	frame:SetSize(240, 20)
-	frame:SetFrameStrata("LOW")
-	frame:SetMovable(true)
-	frame:SetClampedToScreen(true)
-	frame:EnableMouse(true)
-	frame:RegisterForDrag("LeftButton")
-	frame:SetScript("OnDragStart", frame.StartMoving)
-	frame:SetScript("OnDragStop", function(self)
-		self:StopMovingOrSizing()
-		local point, _, rel, x, y = self:GetPoint()
-		if point then ns.db.settings.fightPos = { point, rel, x, y } end
-	end)
-	local bg = frame:CreateTexture(nil, "BACKGROUND")
-	bg:SetAllPoints()
-	bg:SetColorTexture(0, 0, 0, 0.45)
-	frame.text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	frame.text:SetPoint("CENTER")
-	Place()
-	frame:Hide()
-	return frame
-end
-
-local function Tick()
-	if not ns.db.settings.fightAdvice then
-		if frame then frame:Hide() end
-		return
-	end
-	local text = ns:FightText()
-	if not text then
-		if frame then frame:Hide() end
-		return
-	end
-	local f = Frame()
-	f.text:SetText(text)
-	local w = f.text.GetStringWidth and f.text:GetStringWidth()
-	if type(w) == "number" and w > 0 then f:SetWidth(max(120, w + 16)) end
-	f:Show()
-end
-
-ns:On("PLAYER_LOGIN", function()
-	C_Timer.NewTicker(TICK, function()
-		if ns.cpu then ns:Timed("fight advice (every 1 s)", Tick) else Tick() end
-	end)
 end)

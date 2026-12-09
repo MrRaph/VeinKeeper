@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**Changed**
+- The fight advice and the respawn window are one window. The advice is its first line, and the spawn groups and spots near you follow when the list is on (`/vk panel`). With the list off, the window shows just the advice, as the old line under the minimap did. A window never dragged opens where that line was dragged.
+
 **New**
 - Respawn window (`/vk panel`, or *Respawn window* in the settings window): a small movable box listing the spawn groups and lone spots within 300 yd (`/vk panel <50-1000>`), with their distance. Worth-going rows come first, nearest first; the rest follow by how soon they're back.
   - A shared group shows its best chance of a vein, or its next respawn.
