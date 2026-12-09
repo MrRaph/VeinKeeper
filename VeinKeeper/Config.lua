@@ -244,7 +244,7 @@ local function CreatePanel()
 	Check(LEFT, -424, L["Treasure chests"], "chests",
 		L["Save chests you open (Battered Chest, Solid Chest, footlockers...) and show them like veins, with their own respawn times. /vk zones chests ranks zones for them."])
 	Check(LEFT, -448, L["Fight advice near spots"], "fightAdvice",
-		L["A line under the minimap while you wait near saved spots: whether a fight (timed from your own) ends before the next vein is back. Drag it to move it. Targeting a monster at the wrong moment warns you."])
+		L["The first line of the respawn window while you wait near saved spots: whether a fight (timed from your own) ends before the next vein is back. Shown even with the window's list off; drag it to move it. Targeting a monster at the wrong moment warns you."])
 	Check(LEFT, -472, L["Respawn window"], "panel",
 		L["A small window listing the spawn groups and spots near you: which are up, and when the others are likely back. Drag it to move it. /vk panel <yards> sets how far it looks."],
 		function() ns:UpdatePanel() end)

@@ -9,7 +9,10 @@
 --                   the soonest back
 --   spot          - likely up, or back in
 --
--- Cost: a once-a-second update while the window is shown, nothing otherwise.
+-- The fight advice (Fight.lua) takes the first line while it has something
+-- to say; with the list off, the window shows just that line.
+--
+-- Cost: a once-a-second update while the window or the fight advice is on.
 local _, ns = ...
 local L = ns.L
 
@@ -114,7 +117,10 @@ local frame
 
 local function Place()
 	frame:ClearAllPoints()
+	-- where it was dragged; else where the fight advice line was (it's
+	-- shown here now)
 	local p = ns.db.settings.panelPos
+	if type(p) ~= "table" then p = ns.db.settings.fightPos end
 	if type(p) == "table" then
 		frame:SetPoint(p[1], UIParent, p[2], p[3], p[4])
 	else
@@ -164,11 +170,10 @@ end
 
 -- testing hook: the window's text, line by line
 function ns:PanelText()
-	if not (frame and frame:IsShown()) then return end
-	local out = { frame.title:GetText() }
-	for i, row in ipairs(frame.lines) do
+	if not (frame and frame.vkShown) then return end
+	local out = {}
+	for _, row in ipairs(frame.lines) do
 		if row.shown then out[#out + 1] = row.leftText .. " | " .. row.rightText end
-		if i > MAX_ROWS then break end
 	end
 	return out
 end
@@ -182,32 +187,44 @@ local function SetLine(i, left, right)
 	row.right:Show()
 end
 
+-- Shown while the window is on, or the fight advice is and has something
+-- to say: the advice first, then the rows.
 function ns:UpdatePanel()
 	local s = self.db.settings
-	if not s.panel then
-		if frame then frame:Hide() end
+	local fightText = s.fightAdvice and self:FightText()
+	if not (s.panel or fightText) then
+		if frame then
+			frame:Hide()
+			frame.vkShown = false
+		end
 		return
 	end
 	local f = Frame()
-	local wx, wy, inst = self:PlayerWorld()
 	local mapID = self:PlayerMapPos()
 	local info = mapID and C_Map.GetMapInfo(mapID)
 	f.title:SetText("VeinKeeper" .. (info and info.name and (": " .. info.name) or ""))
-	local n = 0
-	if wx then
-		for _, row in ipairs(self:PanelRows(wx, wy, inst, s.panelYards)) do
-			n = n + 1
-			if n > MAX_ROWS then
-				n = MAX_ROWS
-				break
-			end
-			SetLine(n, ("%s |cffa0a0a0%s|r"):format(row.label, L["%d yd"]:format(floor(row.d))),
-				Hex(row.r, row.g, row.b) .. row.state .. "|r")
-		end
-	end
-	if n == 0 then
+	local n, width = 0, WIDTH
+	if fightText then
 		n = 1
-		SetLine(1, "|cffa0a0a0" .. L["no saved spots within %d yd"]:format(s.panelYards) .. "|r", "")
+		SetLine(1, fightText, "")
+		local w = f.lines[1].left.GetStringWidth and f.lines[1].left:GetStringWidth()
+		if type(w) == "number" and w > 0 then width = max(width, w + PAD * 2) end
+	end
+	if s.panel then
+		local wx, wy, inst = self:PlayerWorld()
+		local listed = 0
+		if wx then
+			for _, row in ipairs(self:PanelRows(wx, wy, inst, s.panelYards)) do
+				if listed >= MAX_ROWS then break end
+				listed, n = listed + 1, n + 1
+				SetLine(n, ("%s |cffa0a0a0%s|r"):format(row.label, L["%d yd"]:format(floor(row.d))),
+					Hex(row.r, row.g, row.b) .. row.state .. "|r")
+			end
+		end
+		if listed == 0 then
+			n = n + 1
+			SetLine(n, "|cffa0a0a0" .. L["no saved spots within %d yd"]:format(s.panelYards) .. "|r", "")
+		end
 	end
 	for i = n + 1, #f.lines do
 		local row = f.lines[i]
@@ -215,14 +232,19 @@ function ns:UpdatePanel()
 		row.right:Hide()
 		row.shown = false
 	end
-	f:SetHeight(ROW_H * (n + 1) + PAD * 2)
+	f:SetSize(width, ROW_H * (n + 1) + PAD * 2)
 	f:Show()
+	f.vkShown = true
 end
 
 ns:On("PLAYER_LOGIN", function()
 	C_Timer.NewTicker(TICK, function()
-		if not ns.db.settings.panel then
-			if frame and frame:IsShown() then frame:Hide() end
+		local st = ns.db.settings
+		if not (st.panel or st.fightAdvice) then
+			if frame and frame.vkShown then
+				frame:Hide()
+				frame.vkShown = false
+			end
 			return
 		end
 		if ns.cpu then ns:Timed("respawn window (every 1 s)", ns.UpdatePanel, ns) else ns:UpdatePanel() end

@@ -34,7 +34,7 @@ ns.DEFAULTS = {
 	-- chests (Chests.lua) and fight advice (Fight.lua)
 	chests = false,       -- save and show treasure chests you open
 	fightAdvice = true,   -- the "fight OK / hold" line near saved spots, and the warning on targeting
-	fightPos = false,     -- where that line was dragged: { point, relativePoint, x, y }
+	fightPos = false,     -- where the old fight advice line was dragged: the respawn window's place until it's dragged
 	-- spawn groups (Pools.lua)
 	pools = true,         -- predict pooled spawn groups (spots sharing their veins) from your visits
 	poolLinks = true,     -- draw spawn groups' links on the minimap
