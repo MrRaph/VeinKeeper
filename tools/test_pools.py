@@ -161,6 +161,22 @@ def main():
     check(ev("ns.db.spots[4].emptyAt") == c0 + 5000, "a miss: found empty")
     check(chance(4) == 0, "and no chance there now")
 
+    # any ore: spawn points often take turns between ores
+    mine(150, 130, "Tin Vein")
+    check(ev("ns:SpawnGroup(ns.db.spots[7]) == ns:SpawnGroup(ns.db.spots[1])"), "a tin vein next to copper: same group")
+    printed.clear()
+    G.player.x, G.player.y = 0.150, 0.100
+    lua.execute("ns:PrintPools()")
+    check("Copper Vein / Tin Vein" in "\n".join(printed), "/vk pools names both ores:\n" + "\n".join(printed))
+
+    # the link distance: 50 yd apart links at 100 (default) and 60, not at 40
+    check(ev("ns.db.settings.poolLink") == 100, "links spots within 100 yd by default")
+    lua.execute("ns.db.settings.poolLink = 40")
+    check(ev("ns:SpawnGroup(ns.db.spots[1]) ~= ns:SpawnGroup(ns.db.spots[2])"), "at 40 yd, spots 50 yd apart split")
+    lua.execute("ns.db.settings.poolLink = 60")
+    check(ev("ns:SpawnGroup(ns.db.spots[1]) == ns:SpawnGroup(ns.db.spots[2])"), "back to 60 yd: rebuilt, joined")
+    lua.execute("ns.db.settings.poolLink = 100")
+
     # clipping links at the minimap's edge
     def clip(*a):
         r = lua.eval("{ ns:ClipSegment(%s) }" % ", ".join(str(x).lower() for x in a))
@@ -221,7 +237,9 @@ def minimap(check):
 
     G.player.x, G.player.y = 0.2, 0.11
     tick()
-    check(lua.eval("#lines") == 0, "no evidence of a pool: no links")
+    lines = list(lua.eval("lines").values())
+    check(len(lines) == 4 and all(tuple(l._SetColorTexture.values()) == (0.85, 0.85, 0.85, 0.45) for l in lines),
+          "no evidence yet: the group drawn in faint grey")
     lua.execute("ns.db.visits['Copper Vein'] = { 10, 20, 5, 10 } ns:Changed()")
     G.player.x, G.player.y = 0.2, 0.111
     tick()
@@ -229,6 +247,12 @@ def minimap(check):
     check(len(lines) == 4, "a shared group of 5: 4 links (%d)" % len(lines))
     colour = tuple(lua.eval("{ ns:GroupColor(ns:SpawnGroup(ns.db.spots[1])) }").values())
     check(all(tuple(l._SetColorTexture.values())[:3] == colour for l in lines), "links in the group's colour")
+    # its own visits say every spot keeps its vein: not drawn
+    lua.execute("for i = 1, 5 do ns.db.spots[i].pv = { 2, 2, 0, 2 } end ns:Changed()")
+    G.player.x, G.player.y = 0.2, 0.1115
+    tick()
+    check(all(l._Hide is not None for l in lines), "a group of fixed spots: no links")
+    lua.execute("for i = 1, 5 do ns.db.spots[i].pv = nil end ns:Changed()")
     lua.execute("ns.db.settings.poolLinks = false ns:Changed()")
     G.player.x, G.player.y = 0.2, 0.112
     tick()

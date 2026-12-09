@@ -147,7 +147,7 @@ end
 -- group's colour, under the pins and cut at the minimap's edge.
 ---------------------------------------------------------------------------
 local linkLines, linkHolder = {}, nil
-local LINK_THICKNESS, LINK_ALPHA = 2, 0.8
+local LINK_THICKNESS = 2
 
 local function GetLine(i)
 	local l = linkLines[i]
@@ -178,7 +178,7 @@ local function DrawLinks(r, square)
 		local g = ns:SpawnGroup(spot)
 		if g and not done[g] then
 			done[g] = true
-			local cr, cg, cb = ns:GroupColor(g)
+			local cr, cg, cb, ca = ns:GroupDraw(g)
 			if cr then
 				for _, e in ipairs(ns:GroupLinks(g)) do
 					local a, b = e[1], e[2]
@@ -189,7 +189,7 @@ local function DrawLinks(r, square)
 							local l = GetLine(used)
 							l:SetStartPoint("CENTER", Minimap, x0, y0)
 							l:SetEndPoint("CENTER", Minimap, x1, y1)
-							l:SetColorTexture(cr, cg, cb, LINK_ALPHA)
+							l:SetColorTexture(cr, cg, cb, ca)
 							l:Show()
 						end
 					end
