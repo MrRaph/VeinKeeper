@@ -72,6 +72,9 @@ jobs:
       - name: Journal
         run: python tools/test_log.py
 
+      - name: Respawn window
+        run: python tools/test_panel.py
+
       - name: Translations
         run: |
           python tools/locales.py

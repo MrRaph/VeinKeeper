@@ -36,6 +36,7 @@ Pool.lua
 Pools.lua
 Alert.lua
 Fight.lua
+Panel.lua
 Probe.lua
 Minimap.lua
 Buttons.lua
