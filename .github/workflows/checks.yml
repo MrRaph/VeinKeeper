@@ -75,6 +75,9 @@ jobs:
       - name: Respawn window
         run: python tools/test_panel.py
 
+      - name: Herbs
+        run: python tools/test_herbs.py
+
       - name: Translations
         run: |
           python tools/locales.py

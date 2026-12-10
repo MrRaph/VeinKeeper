@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**New**
+- Herbs: gathering an herb saves it as a spot, like a vein. Every WoW Forever herb is known by its object ID (from Zephras' WoW Forever database), from Peacebloom to Black Lotus, plus Forever's own Wilted Peacebloom, Stunted Silverleaf, Demonsage and Marefoil, so this works in any client language. On by default: *Herbs* in the settings window, or `/vk herbs`.
+  - With Find Herbs on, hovering an herb's minimap dot saves it or marks it up, and herb spots in view become hollow rings.
+  - Herb spots are dimmed above your Herbalism skill (veins stay against Mining) and have their own drawn icons for when the game's icons are off.
+  - Herbs get their own respawn times, spawn groups and `/vk pool` verdict. An herb and a vein are never one spot or one group.
+  - `/vk only herbs` shows every herb, `/vk only <herb>` one of them, and `/vk zones herbs` ranks zones for herbs (`/vk zones` alone does too when you have no veins).
+  - Tooltips say *Last gathered* and *Needs Herbalism*. The settings window's *Dim spots above my skill* covers both.
+
 **Changed**
 - The fight advice and the respawn window are one window. The advice is its first line, and the spawn groups and spots near you follow when the list is on (`/vk panel`). With the list off, the window shows just the advice, as the old line under the minimap did. A window never dragged opens where that line was dragged.
 

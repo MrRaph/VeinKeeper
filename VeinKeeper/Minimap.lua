@@ -19,6 +19,7 @@ local HOVER_SLOP_PX = 12 -- a dot's tooltip shows with the cursor this far away
 local HOVER_MIN_SEC = 1  -- shorter hovers are passing sweeps, not looks at a dot
 local AIM_PX = 3         -- how close a resting cursor is to the dot it's on
 local FIND_MINERALS = 2580
+local FIND_HERBS = 2383
 -- minimap diameter in yards per zoom level (the values HereBeDragons uses)
 local OUTDOOR = { [0] = 466 + 2 / 3, 400, 333 + 1 / 3, 266 + 2 / 3, 200, 133 + 1 / 3 }
 local INDOOR = { [0] = 300, 240, 180, 120, 80, 50 }
@@ -29,6 +30,8 @@ local rim = {}                            -- reused records for rim pin candidat
 local scanX, scanY, scanInst
 local scanStale, viewStale = true, true
 local lastMap, lastX, lastY, lastFacing, lastZoom
+-- tracking: the kind of node whose minimap dots show ("veins" with Find
+-- Minerals, "herbs" with Find Herbs), or false
 local indoors, tracking = false, false
 
 ---------------------------------------------------------------------------
@@ -49,24 +52,30 @@ local function UpdateIndoors()
 	viewStale = true
 end
 
--- Is Find Minerals the active tracking?
-local function FindMineralsActive()
+-- Which gathering tracking is active: "veins" (Find Minerals), "herbs"
+-- (Find Herbs) or false.
+local FINDS = { { FIND_MINERALS, "veins" }, { FIND_HERBS, "herbs" } }
+local function ActiveTracking()
 	if C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetTrackingInfo then
-		local findName = ns:SpellName(FIND_MINERALS)
 		for i = 1, C_Minimap.GetNumTrackingTypes() do
 			-- a table on newer clients; name, texture, active, category, nested, spellID on older ones
 			local name, _, active, _, _, spellID = C_Minimap.GetTrackingInfo(i)
 			if type(name) == "table" then
 				name, active, spellID = name.name, name.active, name.spellID
 			end
-			if active and (spellID == FIND_MINERALS or (findName and name == findName)) then
-				return true
+			if active then
+				for _, f in ipairs(FINDS) do
+					local findName = ns:SpellName(f[1])
+					if spellID == f[1] or (findName and name == findName) then return f[2] end
+				end
 			end
 		end
 	end
 	if GetTrackingTexture and GetSpellTexture then
 		local tex = GetTrackingTexture()
-		return tex ~= nil and tex == GetSpellTexture(FIND_MINERALS)
+		for _, f in ipairs(FINDS) do
+			if tex ~= nil and tex == GetSpellTexture(f[1]) then return f[2] end
+		end
 	end
 	return false
 end
@@ -251,8 +260,10 @@ local function Update()
 	local square = GetMinimapShape and GetMinimapShape() == "SQUARE"
 	local fc, fs = cos(facing), sin(facing)
 	local viewR = yardR * 0.94
+	-- only spots of the tracked kind have a game dot to show in view
 	local ringOnly = tracking and s.inRange == "ring"
 	local hideInView = tracking and s.inRange == "hide"
+	local herbsTracked = tracking == ns.HERB_KEY
 	local maxRim = s.edgeCount > 0 and s.edgeMaxYards or -1
 
 	local used, nRim = 0, 0
@@ -270,9 +281,10 @@ local function Update()
 			inView = x * x + y * y < viewR * viewR
 		end
 		if inView then
-			if not hideInView then
+			local dotShown = tracking and (ns:IsHerb(spot.lastOre) == herbsTracked)
+			if not (hideInView and dotShown) then
 				used = used + 1
-				Place(used, spot, x * scale, y * scale, ringOnly)
+				Place(used, spot, x * scale, y * scale, ringOnly and dotShown)
 			end
 		elseif candReady[i] or not s.edgeReadyOnly then
 			local d = sqrt(x * x + y * y)
@@ -357,7 +369,7 @@ local function Flush()
 			h.n, h.x1 - h.x0, h.y1 - h.y0, err)
 	end
 	if h.names == NAMELESS then
-		local what = ns:RecordSeenAt(wx, wy, h.inst, err)
+		local what = ns:RecordSeenAt(wx, wy, h.inst, err, tracking or nil)
 		if debug then ns:Print("  name hidden by the game: %s", what) end
 		return
 	end
@@ -379,7 +391,7 @@ local function ReadTooltip(lines)
 	local owner = GameTooltip:GetOwner()
 	if debug then
 		ns:Print("hover: tooltip owner %s, Find Minerals %s, %d lines:",
-			FrameName(owner), tracking and "on" or "off", lines)
+			FrameName(owner), tracking or "off", lines)
 		for i = 1, lines do
 			local t, secret = TipText(i)
 			print(("  %d: %s"):format(i, secret and "(secret: the game hides this text from addons)"
@@ -553,7 +565,7 @@ local function UpdateActive()
 end
 
 local function UpdateTracking()
-	tracking = FindMineralsActive()
+	tracking = ActiveTracking()
 	UpdateActive()
 end
 
@@ -564,7 +576,7 @@ function ns:ToggleHoverDebug()
 	UpdateTracking()
 	if not debug then return self:Print("hover debug off.") end
 	self:Print("hover debug on: hover minimap dots and their tooltips print here. /vk debug again to stop.")
-	self:Print("Find Minerals detected: %s. Minimap frame: %s.", tracking and "yes" or "no", FrameName(Minimap))
+	self:Print("Find Minerals / Find Herbs detected: %s. Minimap frame: %s.", tracking or "no", FrameName(Minimap))
 	if C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetTrackingInfo then
 		for i = 1, C_Minimap.GetNumTrackingTypes() do
 			local name, _, active, _, _, spellID = C_Minimap.GetTrackingInfo(i)

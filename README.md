@@ -2,7 +2,7 @@
 
 # VeinKeeper
 
-A lightweight World of Warcraft: Forever addon that remembers every ore vein you find and shows it on your world map and minimap, with respawn timers.
+A lightweight World of Warcraft: Forever addon that remembers every ore vein and herb you find and shows it on your world map and minimap, with respawn timers.
 
 <p align="center"><img src=".previews/world-map.png" width="560" alt="Saved veins on the world map, with a spot's tooltip"></p>
 
@@ -38,6 +38,12 @@ A lightweight World of Warcraft: Forever addon that remembers every ore vein you
 - Yield: the loot of every vein you mine is counted per vein type. Tooltips show the average ore a visit once a type has 3 visits; `/vk yield` lists everything each type gives (stone and gems as a chance a visit) and this session's haul with ore an hour.
 - Do veins come back where they were? Each time you pass within 12 yd of a saved spot, VeinKeeper notes whether it was likely back and whether you found a vein. `/vk pool` shows the hit rates and what they say about how the server respawns veins, and tooltips show the measured chance a vein is there now.
 - `/vk prune [days]`: delete spots visited only once and not seen for 30 days (or `[days]`).
+
+**Herbs** (on by default: *Herbs* in the settings window, or `/vk herbs`)
+- Gathering an herb saves it like a vein: every herb of WoW Forever, from Peacebloom to Black Lotus, plus Forever's Wilted Peacebloom, Stunted Silverleaf, Demonsage and Marefoil (the list is in `Data.lua`, from Zephras' WoW Forever object database). It works in any client language.
+- With Find Herbs on, hovering an herb's dot on the minimap saves it or marks it up, as Find Minerals does for veins, and herb spots in view become hollow rings.
+- Herb spots are dimmed above your Herbalism skill, and get their own respawn times, spawn groups and `/vk pool` verdict. Herbs and veins are never merged into one spot or one group.
+- The ore filter lists each herb (`/vk only peacebloom`), `/vk only herbs` shows every herb, and `/vk zones herbs` ranks zones for them (`/vk zones` alone does too when you have no veins).
 
 **Chests** (off until you turn them on: *Treasure chests* in the settings window, or `/vk chests`)
 - Opening a world treasure chest saves it: Battered, Solid and Dented Chests, the Large chests, footlockers and Buccaneer's Strongboxes (the list is in `Data.lua`, from Zephras' WoW Forever object database). It works in any client language.
@@ -77,6 +83,7 @@ Open settings with `/vk`, the minimap button, the world map button (top right) o
 | `/vk map`, `minimap`, `icons`, `skill`, `seen`, `button` | Toggle a setting |
 | `/vk ready <minutes>`, `edge <0-10>` | Respawn timer, rim pin count |
 | `/vk alert [yards]`, `sound` | Pass alert on / off or its distance (30-300), its sound on / off |
+| `/vk herbs` | Save and show herbs on / off |
 | `/vk chests` | Save and show treasure chests on / off |
 | `/vk fight` / `fight on \| off` | Is there time to fight before the next vein near you? / turn fight advice on or off |
 | `/vk inrange ring \| hide \| icon` | How spots in view look with Find Minerals on |

@@ -14,7 +14,7 @@ ns.DEFAULTS = {
 	mapZone = true,       -- and on zone maps (also dungeon and sub-zone maps)
 	minimapPins = true,
 	gameIcons = true,     -- the game's ore item icons (false = VeinKeeper's drawn icons)
-	skillDim = true,      -- dim spots above your Mining skill
+	skillDim = true,      -- dim spots above your Mining (herbs: Herbalism) skill
 	worldAlpha = 1,       -- 0.1 - 1
 	minimapAlpha = 1,
 	worldSize = 18,       -- px, before map zoom scaling
@@ -31,7 +31,8 @@ ns.DEFAULTS = {
 	alert = true,         -- say when you pass a spot likely back
 	alertSound = true,    -- with a sound
 	alertYards = 100,     -- within this many yards
-	-- chests (Chests.lua) and fight advice (Fight.lua)
+	-- herbs, chests (Chests.lua) and fight advice (Fight.lua)
+	herbs = true,         -- save and show herbs you gather or hover
 	chests = false,       -- save and show treasure chests you open
 	fightAdvice = true,   -- the "fight OK / hold" line near saved spots, and the warning on targeting
 	fightPos = false,     -- where the old fight advice line was dragged: the respawn window's place until it's dragged
@@ -39,11 +40,11 @@ ns.DEFAULTS = {
 	pools = true,         -- predict pooled spawn groups (spots sharing their veins) from your visits
 	poolLinks = true,     -- draw spawn groups' links on the minimap
 	poolLink = 100,       -- yd: spots this close (or chained so) form a spawn group
-	log = false,
+	log = false,          -- keep a journal of what happens at spots (Log.lua)
 	-- the respawn window (Panel.lua)
 	panel = false,        -- shown
 	panelYards = 300,     -- lists spots within this many yards
-	panelPos = false,     -- where it was dragged: { point, relativePoint, x, y }          -- keep a journal of what happens at spots (Log.lua)
+	panelPos = false,     -- where it was dragged: { point, relativePoint, x, y }
 	-- buttons
 	button = true,
 	buttonAngle = 215,

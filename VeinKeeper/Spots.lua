@@ -30,15 +30,29 @@ local GATE_K, GATE_MIN = 2, 5
 local floor, sqrt, min, max, time = math.floor, math.sqrt, math.min, math.max, time
 
 ---------------------------------------------------------------------------
--- Mining skill (for dimming spots you can't mine yet)
+-- Mining and Herbalism skill (for dimming spots you can't gather yet)
 ---------------------------------------------------------------------------
-local skillRank = 0
+local skillRank, herbRank = 0, 0
 
+-- Herbalism's skill line as each client language names it (its gathering
+-- spell, Herb Gathering, has another name).
+local HERBALISM = {
+	Herbalism = true, Herboristerie = true, ["Kräuterkunde"] = true, ["Herboristería"] = true,
+	Erbalismo = true, Herborismo = true, ["Травничество"] = true, ["약초 채집"] = true,
+	["草药学"] = true, ["草藥學"] = true,
+}
+
+-- The ranks of the skill lines named `skillName` (Mining) and Herbalism, if seen.
 local function FindRank(skillName)
+	local mine, herb
 	for i = 1, GetNumSkillLines() do
 		local name, isHeader, _, rank = GetSkillLineInfo(i)
-		if not isHeader and name == skillName then return rank or 0 end
+		if not isHeader then
+			if name == skillName then mine = rank or 0
+			elseif HERBALISM[name] then herb = rank or 0 end
+		end
 	end
+	return mine, herb
 end
 
 -- Collapsed headers hide their skills. Expanding them (and collapsing them
@@ -48,9 +62,11 @@ end
 local function ScanSkill(expand)
 	if not GetNumSkillLines then return end
 	local skillName = ns:SpellName(2575) or "Mining"
-	local rank = FindRank(skillName)
-	if not rank and not expand then return end
-	if not rank and ExpandSkillHeader and CollapseSkillHeader then
+	local rank, herb = FindRank(skillName)
+	if not (rank and herb) and not expand then
+		-- only the visible lines: a rank not seen there keeps its last value
+		rank, herb = rank or skillRank, herb or herbRank
+	elseif not (rank and herb) and ExpandSkillHeader and CollapseSkillHeader then
 		local collapsed = {}
 		for i = GetNumSkillLines(), 1, -1 do -- bottom up: expanding shifts later indices
 			local _, isHeader, isExpanded = GetSkillLineInfo(i)
@@ -59,12 +75,12 @@ local function ScanSkill(expand)
 				ExpandSkillHeader(i)
 			end
 		end
-		rank = FindRank(skillName)
+		rank, herb = FindRank(skillName)
 		for k = #collapsed, 1, -1 do CollapseSkillHeader(collapsed[k]) end
 	end
-	rank = rank or 0
-	if rank ~= skillRank then
-		skillRank = rank
+	rank, herb = rank or 0, herb or 0
+	if rank ~= skillRank or herb ~= herbRank then
+		skillRank, herbRank = rank, herb
 		if ns.db then ns:Restyle() end
 	end
 end
@@ -73,7 +89,11 @@ ns:On("PLAYER_LOGIN", FullScan)
 ns:On("SPELLS_CHANGED", FullScan) -- learning Mining (not a combat event)
 ns:On("SKILL_LINES_CHANGED", function() ScanSkill(false) end)
 
-function ns:SkillRank() return skillRank end
+-- Your rank in the skill a spot needs: Herbalism for herbs, else Mining.
+function ns:SkillRank(spot)
+	if spot and self:IsHerb(spot.lastOre) then return herbRank end
+	return skillRank
+end
 
 function ns:MinSkill(spot)
 	local m
@@ -85,16 +105,16 @@ function ns:MinSkill(spot)
 end
 
 function ns:CanMine(spot)
-	return not self.db.settings.skillDim or skillRank == 0 or self:MinSkill(spot) <= skillRank
+	if not self.db.settings.skillDim then return true end
+	local rank = self:SkillRank(spot)
+	return rank == 0 or self:MinSkill(spot) <= rank
 end
 
 ---------------------------------------------------------------------------
 -- Ignore list and ore filter. The filter groups nodes by the ore they drop,
 -- so "Thorium Ore" covers small, rich, ooze and Hakkari veins.
 ---------------------------------------------------------------------------
--- Chests all share one filter key.
-ns.CHEST_KEY = "chests"
-
+-- Chests all share one filter key (ns.CHEST_KEY, in Data.lua).
 function ns:OreKey(name)
 	local n = self.NODES[name]
 	if n and n.chest then return self.CHEST_KEY end
@@ -103,6 +123,7 @@ end
 
 function ns:OreLabel(key)
 	if key == self.CHEST_KEY then return L["Chests"] end
+	if key == self.HERB_KEY then return L["Herbs"] end
 	if type(key) ~= "number" then return key end
 	local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(key)
 	if not name and GetItemInfo then name = GetItemInfo(key) end
@@ -134,16 +155,25 @@ function ns:FilterChoices()
 	return list
 end
 
+-- Chests and herbs are each saved and shown only while their setting is on.
+function ns:KindOn(name)
+	local n = name and self.NODES[name]
+	if n and n.chest then return self.db.settings.chests end
+	if n and n.herb then return self.db.settings.herbs end
+	return true
+end
+
 local function Passes(name)
 	if ns.db.ignore[name] then return false end
-	if not ns.db.settings.chests and ns:IsChest(name) then return false end
+	if not ns:KindOn(name) then return false end
 	local only = ns.db.settings.only
-	return not only or ns:OreKey(name) == only
+	return not only or ns:OreKey(name) == only or (only == ns.HERB_KEY and ns:IsHerb(name))
 end
 
 -- Hidden when no ore seen at the spot passes the ignore list and filter.
 function ns:IsShown(spot)
-	if not self.db.settings.only and not next(self.db.ignore) and self.db.settings.chests then return true end
+	local st = self.db.settings
+	if not st.only and not next(self.db.ignore) and st.chests and st.herbs then return true end
 	for name in pairs(spot.ores) do
 		if Passes(name) then return true end
 	end
@@ -503,11 +533,11 @@ end
 -- hovered positions are rough, so they get a wider net.
 local function Closest(wx, wy, inst, mapID, x, y, name, reach, accept, skip)
 	local best, bestD = nil, max(MERGE_YARDS, reach or 0)
-	local chest = ns:IsChest(name) -- chests and veins are never one spot
+	local kind = ns:Kind(name) -- veins, herbs and chests are never one spot
 	-- the nearest wins; between equally near ones, the first saved
 	local function Try(s, d)
 		if (d < bestD or (best and d == bestD and seq[s] < seq[best])) and not (skip and skip(s, d))
-			and ns:IsChest(s.lastOre) == chest
+			and ns:Kind(s.lastOre) == kind
 			and (d < MERGE_YARDS or (s.ores[name] and (not accept or accept(s)))) then
 			best, bestD = s, d
 		end
@@ -617,7 +647,7 @@ local function NewSpot(mapID, x, y, wx, wy, inst, name, mined, now)
 		gx = mined and x or nil, gy = mined and y or nil, gN = mined and 1 or nil,
 	}
 	if indexed == #db.spots - 1 then Index(db.spots[#db.spots]) end -- else Near rebuilds
-	if mined and not db.seenNote and not ns:IsChest(name) then
+	if mined and not db.seenNote and ns:Kind(name) == "veins" then
 		db.seenNote = true
 		ns:Print(L["saved your first vein (%s). Type /vk for options."], ns:NodeLabel(name))
 	end
@@ -748,7 +778,7 @@ end
 -- of the same ore within both errors are one vein: they average together.
 -- Seeing a vein is not a visit.
 function ns:RecordSeen(name, wx, wy, inst, mapID, x, y, slop, err)
-	if self.db.ignore[name] or (self:IsChest(name) and not self.db.settings.chests) then return end
+	if self.db.ignore[name] or not self:KindOn(name) then return end
 	local now = time()
 	err = err or slop or SEEN_REACH
 	-- the same vein only if within this hover's error and the spot's, so a
@@ -819,12 +849,15 @@ end
 -- name only a saved spot can be matched, so this never saves or moves a
 -- spot: if exactly one saved spot is within both errors, its vein is up now.
 -- Returns what it did, for /vk debug.
-function ns:RecordSeenAt(wx, wy, inst, err)
+function ns:RecordSeenAt(wx, wy, inst, err, kind)
 	local spot
 	for _, s in ipairs(Near(wx, wy, inst)) do
-		local ignored = true
-		for n in pairs(s.ores) do
-			if not self.db.ignore[n] and (self.db.settings.chests or not self:IsChest(n)) then ignored = false end
+		local ignored = kind and self:Kind(s.lastOre) ~= kind -- not the tracked kind's dot
+		if not ignored then
+			ignored = true
+			for n in pairs(s.ores) do
+				if not self.db.ignore[n] and self:KindOn(n) then ignored = false end
+			end
 		end
 		if not ignored and sqrt((s.wx - wx) ^ 2 + (s.wy - wy) ^ 2) <= Gate(err, SpotErr(s)) then
 			if spot then return "two saved spots in reach: can't tell which" end
@@ -996,14 +1029,15 @@ function ns:RemoveSpots(drop)
 end
 
 ---------------------------------------------------------------------------
--- Mining detection. A successful Mining cast is recorded once its node is
+-- Mining and herb detection. A successful Mining or Herb Gathering cast is
+-- recorded once its node is
 -- known, best source first: the object ID in the loot window's source GUID,
 -- the soft interact target's object ID at the cast (when the game's
 -- SoftTargetInteract setting is on), then the name the cast was aimed at.
 -- Object IDs work in every client language; the cast's name for that node
 -- is learned, so minimap hovers can read it too.
 ---------------------------------------------------------------------------
-local MINING
+local MINING, HERB_GATHERING
 local LOOT_WAIT = 3 -- seconds to wait for the loot window after a cast
 local cast  -- the cast in progress: { guid, shown = name aimed at, softID, node = soft target GUID }
 local mined -- a successful cast waiting for its loot window
@@ -1023,10 +1057,14 @@ local function Finish(id, node)
 	C_Timer.After(1, FullScan) -- the skill may have gone up
 end
 
-ns:On("PLAYER_LOGIN", function() MINING = ns:SpellName(2575) or "Mining" end)
+ns:On("PLAYER_LOGIN", function()
+	MINING = ns:SpellName(2575) or "Mining"
+	HERB_GATHERING = ns:SpellName(2366) or "Herb Gathering"
+end)
 
 ns:On("UNIT_SPELLCAST_SENT", function(_, target, castGUID, spellID)
-	if not spellID or ns:SpellName(spellID) ~= MINING then return end
+	local spell = spellID and ns:SpellName(spellID)
+	if not spell or (spell ~= MINING and spell ~= HERB_GATHERING) then return end
 	-- in instances the target and tooltip text can be secret: unreadable
 	local secret = issecretvalue or function() return false end
 	local shown = not secret(target) and target ~= "" and target or nil
