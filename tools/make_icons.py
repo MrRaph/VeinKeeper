@@ -51,6 +51,12 @@ HERBS = {
     "herb_mushroom":("Mushroom",               (215, 210, 190), (120, 170, 230), "mushroom",   {}),
     "herb_lotus":   ("Lotus",                  (60, 140, 70),   (170, 110, 230), "lotus",      {}),
 }
+# fishing pools: water colour, fish / object colour
+POOLS = {
+    "fish_school":  ("Fish School",            (40, 95, 150),   (220, 225, 235), "school",     {}),
+    "fish_water":   ("Elemental Water",        (40, 95, 150),   (120, 210, 255), "school",     {"water": True}),
+    "fish_wreckage":("Floating Wreckage",      (40, 95, 150),   (150, 110, 70),  "wreckage",   {}),
+}
 OOZE = ["silver", "gold", "mithril", "truesilver", "thorium_small", "thorium_rich"]  # matches Wowhead's Ooze Covered nodes
 
 
@@ -173,7 +179,45 @@ def draw_herb(col, hi, style, extra):
     return img.resize((64, 64), Image.LANCZOS)
 
 
+def draw_pool(col, hi, style, extra):
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = S / 2
+    d.ellipse([6, 6, S - 6, S - 6], fill=(22, 20, 24, 235))
+    # water with ripples
+    d.ellipse([22, 40, S - 22, S - 40], fill=col)
+    for r in (95, 70, 45):
+        d.ellipse([c - r, c - r * 0.55, c + r, c + r * 0.55], outline=shade(col, 1.6), width=4)
+    if style == "school":
+        if extra.get("water"):
+            for dx, dy, r in [(-30, -10, 22), (25, -20, 18), (5, 22, 26)]:
+                x, y = c + dx, c + dy
+                d.ellipse([x - r, y - r, x + r, y + r], fill=hi)
+                d.ellipse([x - r * 0.5, y - r * 0.6, x - r * 0.05, y - r * 0.2], fill=(240, 250, 255))
+        else:
+            for dx, dy, flip in [(-45, -18, 1), (20, -30, -1), (-5, 22, 1), (50, 18, -1)]:
+                x, y = c + dx, c + dy
+                d.ellipse([x - 26, y - 10, x + 26, y + 10], fill=hi)
+                tail = x - 26 * flip
+                d.polygon([(tail, y), (tail - 16 * flip, y - 12), (tail - 16 * flip, y + 12)], fill=hi)
+                d.ellipse([x + 14 * flip - 3, y - 5, x + 14 * flip + 3, y + 1], fill=(30, 30, 40))
+    else:
+        # planks and a barrel
+        for dx, dy, w, a in [(-40, -12, 90, 0.25), (15, 18, 100, -0.2)]:
+            x, y = c + dx, c + dy
+            ca, sa = math.cos(a), math.sin(a)
+            pts = [(x + px * ca - py * sa, y + px * sa + py * ca) for px, py in [(-w / 2, -11), (w / 2, -11), (w / 2, 11), (-w / 2, 11)]]
+            d.polygon(pts, fill=hi, outline=shade(hi, 0.6))
+        d.ellipse([c + 30, c - 50, c + 70, c - 10], fill=shade(hi, 0.85), outline=shade(hi, 0.5), width=4)
+    clip = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(clip).ellipse([6, 6, S - 6, S - 6], fill=255)
+    img.putalpha(ImageChops.multiply(img.getchannel("A"), clip))
+    return img.resize((64, 64), Image.LANCZOS)
+
+
 def draw_icon(key, label, col, hi, style, extra, ooze=False):
+    if style in ("school", "wreckage"):
+        return draw_pool(col, hi, style, extra)
     if style in ("chest", "footlocker"):
         return draw_chest(col, hi, style, extra)
     if style in ("herb", "mushroom", "lotus"):
@@ -271,7 +315,7 @@ def ring():
 
 
 icons = []
-for key, (label, col, hi, style, extra) in list(ORES.items()) + list(CHESTS.items()) + list(HERBS.items()):
+for key, (label, col, hi, style, extra) in list(ORES.items()) + list(CHESTS.items()) + list(HERBS.items()) + list(POOLS.items()):
     im = draw_icon(key, label, col, hi, style, extra)
     im.save(os.path.join(OUT, key + ".tga"))
     icons.append((label, im))

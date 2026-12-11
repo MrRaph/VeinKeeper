@@ -101,6 +101,12 @@ ns:On("LOOT_READY", function()
 	Add(name, guid, items)
 end)
 
+-- Loot from a node the loot window doesn't name (a fishing pool: its loot
+-- comes from the bobber). visit: anything that stays the same over one visit.
+function ns:AddYield(name, visit, items)
+	if next(items) and not self.db.ignore[name] then Add(name, visit, items) end
+end
+
 ---------------------------------------------------------------------------
 -- Showing it
 ---------------------------------------------------------------------------

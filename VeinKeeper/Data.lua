@@ -150,6 +150,36 @@ for name, info in pairs(HERBS) do
 	ns.NODES[name] = info
 end
 
+-- Fishing pools, from Zephras' WoW Forever object database (group "Fishing
+-- pools", checked 2026-12-11). fish = true marks them; item = the catch that
+-- only that pool gives in quantity (the pin's icon, and how a pool's name in
+-- another client language is learned: see Fishing.lua). No skill: any
+-- Fishing can fish a pool. Wreckage, debris and Forever's Rubble give mixed loot.
+local F = {
+	water = { 0.40, 0.70, 1.00 },
+	fire  = { 1.00, 0.55, 0.30 },
+	sage  = { 0.55, 0.85, 0.70 },
+	eel   = { 0.60, 0.75, 0.55 },
+	odd   = { 0.80, 0.50, 0.95 },
+	wreck = { 0.75, 0.65, 0.50 },
+}
+local POOLS = {
+	["Oily Blackmouth School"]   = { item = 6358,  tex = "fish_school", color = F.water, ids = { 180582, 180664, 180682, 180750, 180900 } },
+	["Firefin Snapper School"]   = { item = 6359,  tex = "fish_school", color = F.fire, ids = { 180657, 180683, 180752, 180902 } },
+	["Sagefish School"]          = { item = 21071, tex = "fish_school", color = F.sage, ids = { 180656, 180663 } },
+	["Greater Sagefish School"]  = { item = 21153, tex = "fish_school", color = F.sage, ids = { 180684 } },
+	["School of Deviate Fish"]   = { item = 6522,  tex = "fish_school", color = F.odd, ids = { 180658 } },
+	["Stonescale Eel Swarm"]     = { item = 13422, tex = "fish_school", color = F.eel, ids = { 180712 } },
+	["Patch of Elemental Water"] = { item = 7070,  tex = "fish_water",  color = F.water, ids = { 180753 } },
+	["Floating Wreckage"]        = { tex = "fish_wreckage", color = F.wreck, ids = { 180662, 180685, 180751, 180901 } },
+	["Floating Debris"]          = { tex = "fish_wreckage", color = F.wreck, ids = { 180655 } },
+	["Rubble"]                   = { tex = "fish_wreckage", color = F.wreck, ids = { 414658 } },  -- new in Forever
+}
+for name, info in pairs(POOLS) do
+	info.skill, info.fish = 0, true
+	ns.NODES[name] = info
+end
+
 local GENERIC = { skill = 0, tex = "unknown", color = { 0.8, 0.8, 0.8 } }
 local PATH = "Interface\\AddOns\\VeinKeeper\\Icons\\"
 
@@ -174,19 +204,27 @@ function ns:IsChestSpot(spot)
 	return self:IsChest(spot.lastOre)
 end
 
+-- A fishing pool.
+function ns:IsFish(name)
+	local n = name and self.NODES[name]
+	return n and n.fish or false
+end
+
 -- An herb rather than a vein.
 function ns:IsHerb(name)
 	local n = name and self.NODES[name]
 	return n and n.herb or false
 end
 
--- What a node is: "veins", "herbs" (ns.HERB_KEY) or "chests" (ns.CHEST_KEY).
--- A spot never mixes kinds, so a spot's kind is its last node's.
-ns.CHEST_KEY, ns.HERB_KEY = "chests", "herbs"
+-- What a node is: "veins", "herbs" (ns.HERB_KEY), "fish" (ns.FISH_KEY, fishing
+-- pools) or "chests" (ns.CHEST_KEY). A spot never mixes kinds, so a spot's
+-- kind is its last node's.
+ns.CHEST_KEY, ns.HERB_KEY, ns.FISH_KEY = "chests", "herbs", "fish"
 function ns:Kind(name)
 	local n = name and self.NODES[name]
 	if n and n.chest then return self.CHEST_KEY end
 	if n and n.herb then return self.HERB_KEY end
+	if n and n.fish then return self.FISH_KEY end
 	return "veins"
 end
 

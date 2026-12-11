@@ -18,6 +18,7 @@ local TOGGLES = {
 	sound   = { "alertSound", L["Alert sound"] },
 	chests  = { "chests", L["Chests"] },
 	herbs   = { "herbs", L["Herbs"] },
+	fish    = { "fish", L["Fishing pools"] },
 	links   = { "poolLinks", L["Show groups on the minimap"] },
 	panel   = { "panel", L["Respawn window"], function() ns:UpdatePanel() end },
 }
@@ -49,6 +50,7 @@ local function Help()
 		{ "/vk alert [yards] | sound", L["pass alert on / off, or its distance; its sound on / off"] },
 		{ "/vk chests", L["save and show treasure chests you open on / off"] },
 		{ "/vk herbs", L["save and show herbs you gather on / off"] },
+		{ "/vk fish", L["save and show fishing pools you fish on / off"] },
 		{ "/vk fight | fight on | fight off", L["is there time to fight before the next vein near you is back?"] },
 		{ "/vk respawn", L["learned respawn times per ore"] },
 		{ "/vk panel | panel <yards>", L["respawn window: spawn groups and spots near you, and when they're back"] },
@@ -124,6 +126,7 @@ end
 function ns:ResolveOreKey(arg)
 	local lower = arg:lower()
 	if lower == "herbs" or lower == L["Herbs"]:lower() then return self.HERB_KEY end
+	if lower == "fish" or lower == "pools" or lower == L["Fishing pools"]:lower() then return self.FISH_KEY end
 	local name = self:ResolveNodeName(arg)
 	local key = name and self:OreKey(name)
 	if key then return key end

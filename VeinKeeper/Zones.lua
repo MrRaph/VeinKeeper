@@ -29,10 +29,10 @@ local function PerVisit(name, item)
 end
 
 -- The node at a spot that counts: one of `key`'s, or the one its pin shows.
--- Chests and herbs only count when asked for (/vk zones chests, /vk zones
--- herbs, or one herb).
+-- Chests, herbs and fishing pools only count when asked for (/vk zones
+-- chests, /vk zones herbs, /vk zones fish, or one of them).
 local function KeyKind(key)
-	if key == ns.CHEST_KEY or key == ns.HERB_KEY then return key end
+	if key == ns.CHEST_KEY or key == ns.HERB_KEY or key == ns.FISH_KEY then return key end
 	for name, info in pairs(ns.NODES) do
 		if key and (info.item == key or name == key) then return ns:Kind(name) end
 	end
@@ -41,7 +41,7 @@ end
 
 local function NodeAt(spot, key)
 	if ns:SpotKind(spot) ~= KeyKind(key) then return end
-	if not key or key == ns.HERB_KEY then return ns:DisplayOre(spot) end
+	if not key or key == ns.HERB_KEY or key == ns.FISH_KEY then return ns:DisplayOre(spot) end
 	if ns:OreKey(spot.lastOre) == key and not ns.db.ignore[spot.lastOre] then return spot.lastOre end
 	for name in pairs(spot.ores) do
 		if ns:OreKey(name) == key and not ns.db.ignore[name] then return name end
@@ -143,6 +143,7 @@ function ns:PrintZones(arg)
 			z.n == 1 and L["1 spot"] or L["%d spots"]:format(z.n),
 			L["lap %s"]:format(self:FormatTime(z.lap)),
 			(key == self.CHEST_KEY and L["~%d chests an hour"] or KeyKind(key) == self.HERB_KEY and L["~%d herbs an hour"]
+				or KeyKind(key) == self.FISH_KEY and L["~%d pools an hour"]
 				or L["~%d veins an hour"]):format(floor(z.veins + 0.5)),
 		}
 		if z.ore then

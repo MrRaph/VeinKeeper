@@ -17,6 +17,7 @@ local _, ns = ...
 local L = ns.L
 
 local MERGE_YARDS = 15   -- spots closer than this are the same spawn point
+local FISH_MERGE_YARDS = 25 -- the same for fishing pools, whose positions are estimates
 local MULTITAP_SEC = 120 -- without node GUIDs: re-mining within this window is the same visit
 local OTHER_NODE_SEC = 120 -- another node GUID mined here this soon is a neighbouring
                            -- vein; later it may be this vein respawned (a new GUID)
@@ -124,6 +125,7 @@ end
 function ns:OreLabel(key)
 	if key == self.CHEST_KEY then return L["Chests"] end
 	if key == self.HERB_KEY then return L["Herbs"] end
+	if key == self.FISH_KEY then return L["Fishing pools"] end
 	if type(key) ~= "number" then return key end
 	local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(key)
 	if not name and GetItemInfo then name = GetItemInfo(key) end
@@ -160,6 +162,7 @@ function ns:KindOn(name)
 	local n = name and self.NODES[name]
 	if n and n.chest then return self.db.settings.chests end
 	if n and n.herb then return self.db.settings.herbs end
+	if n and n.fish then return self.db.settings.fish end
 	return true
 end
 
@@ -167,13 +170,13 @@ local function Passes(name)
 	if ns.db.ignore[name] then return false end
 	if not ns:KindOn(name) then return false end
 	local only = ns.db.settings.only
-	return not only or ns:OreKey(name) == only or (only == ns.HERB_KEY and ns:IsHerb(name))
+	return not only or ns:OreKey(name) == only or ((only == ns.HERB_KEY or only == ns.FISH_KEY) and ns:Kind(name) == only)
 end
 
 -- Hidden when no ore seen at the spot passes the ignore list and filter.
 function ns:IsShown(spot)
 	local st = self.db.settings
-	if not st.only and not next(self.db.ignore) and st.chests and st.herbs then return true end
+	if not st.only and not next(self.db.ignore) and st.chests and st.herbs and st.fish then return true end
 	for name in pairs(spot.ores) do
 		if Passes(name) then return true end
 	end
@@ -667,10 +670,14 @@ end
 local Absorb -- below
 
 -- You just mined `name` where you stand; `guid` is the node's, if known.
-function ns:Record(name, guid)
+-- mapID, x, y: where the node is, when that isn't where you stand (a
+-- fishing pool). Returns the spot.
+function ns:Record(name, guid, mapID, x, y)
 	if self.db.ignore[name] then return end
-	local mapID, x, y = self:PlayerMapPos()
+	if not mapID then mapID, x, y = self:PlayerMapPos() end
 	if not mapID then return end -- instances have no map position
+	-- a pool's position is an estimate a few yards off: a wider net
+	local merge = self:IsFish(name) and FISH_MERGE_YARDS or MERGE_YARDS
 	local wx, wy, inst = self:MapToWorld(mapID, x, y)
 	local now = time()
 	local spot = guid and FindNode(guid)
@@ -680,7 +687,7 @@ function ns:Record(name, guid)
 		-- a spot only seen on the minimap is this vein if within both errors
 		local function Skip(s, d)
 			if not s.last then return d > Gate(STAND_YARDS, SpotErr(s)) end
-			if d >= MERGE_YARDS then return true end
+			if d >= merge then return true end
 			return guid and nodeAt[s] and nodeAt[s] ~= guid and now - s.last < OTHER_NODE_SEC
 		end
 		spot = Closest(wx, wy, inst, mapID, x, y, name, SEEN_REACH, nil, Skip)
@@ -692,7 +699,8 @@ function ns:Record(name, guid)
 		self:Log("mine", new, name, guid, "new")
 		Absorb(new)
 		self:Changed()
-		return self:Fire("VK_MINED", new)
+		self:Fire("VK_MINED", new)
+		return new
 	end
 
 	local firstMine = not spot.last
@@ -730,6 +738,7 @@ function ns:Record(name, guid)
 	Absorb(spot)
 	self:Changed()
 	self:Fire("VK_MINED", spot)
+	return spot
 end
 
 local function SharesOre(a, b)

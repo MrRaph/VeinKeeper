@@ -174,6 +174,12 @@ local SAYS = {
 		mixed = L["somewhere in between: timers help, but herbs also come back elsewhere."],
 		had = L["likely back: %d of %d had an herb (%d%%)"], label = L["herbs: %s"],
 	},
+	fish = {
+		fixed = L["pools mostly come back where they were: spot timers can be trusted."],
+		pool = L["a spot's timer hardly changes the odds: pools come back across a shared set of spots, so check every spot you pass."],
+		mixed = L["somewhere in between: timers help, but pools also come back elsewhere."],
+		had = L["likely back: %d of %d had a pool (%d%%)"], label = L["fishing pools: %s"],
+	},
 	chests = {
 		fixed = L["chests mostly come back where they were: spot timers can be trusted."],
 		pool = L["a spot's timer hardly changes the odds: chests come back across their camp's spawn points, so check every spot you pass."],
@@ -181,7 +187,7 @@ local SAYS = {
 		had = L["likely back: %d of %d had a chest (%d%%)"], label = L["chests: %s"],
 	},
 }
-local KINDS = { "veins", "herbs", "chests" }
+local KINDS = { "veins", "herbs", "fish", "chests" }
 
 local function Verdict(c, kind)
 	local lean = Lean(c[1], c[2], c[3], c[4])
@@ -209,7 +215,8 @@ function ns:PrintPool()
 	self:Print(L["what you found at saved spots (a visit counts once you come within %d yd):"], ARRIVE_YARDS)
 	-- veins, herbs and chests each get their own verdict: chests may well
 	-- come back across a camp's spawn points while veins don't
-	local listed, sums = {}, { veins = { 0, 0, 0, 0 }, herbs = { 0, 0, 0, 0 }, chests = { 0, 0, 0, 0 } }
+	local listed, sums = {}, {}
+	for _, kind in ipairs(KINDS) do sums[kind] = { 0, 0, 0, 0 } end
 	for _, name in ipairs(names) do
 		local group = self:RespawnGroup(name)
 		if not listed[group[1]] then

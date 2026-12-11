@@ -33,6 +33,7 @@ ns.DEFAULTS = {
 	alertYards = 100,     -- within this many yards
 	-- herbs, chests (Chests.lua) and fight advice (Fight.lua)
 	herbs = true,         -- save and show herbs you gather or hover
+	fish = true,          -- save and show fishing pools you fish (Fishing.lua)
 	chests = false,       -- save and show treasure chests you open
 	fightAdvice = true,   -- the "fight OK / hold" line near saved spots, and the warning on targeting
 	fightPos = false,     -- where the old fight advice line was dragged: the respawn window's place until it's dragged
