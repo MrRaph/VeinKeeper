@@ -37,7 +37,7 @@ read_globals = {
 	-- functions
 	"CollapseSkillHeader", "CreateFrame", "CreateFromMixins", "CreateVector2D", "debugprofilestop",
 	"ExpandSkillHeader", "canaccesstable", "canaccessvalue", "GetBuildInfo", "GetCVar", "GetCursorPosition", "hooksecurefunc",
-	"IsInInstance", "issecrettable", "PlaySound", "GetItemIcon", "GetItemInfo", "GetLootSlotInfo",
+	"IsFishingLoot", "IsInInstance", "issecrettable", "PlaySound", "GetItemIcon", "GetItemInfo", "GetLootSlotInfo",
 	"GetLocale", "GetLootSlotLink", "GetLootSourceInfo", "GetMinimapShape", "GetNumLootItems", "GetNumSkillLines",
 	"GetPlayerFacing", "GetSkillLineInfo",
 	"GetSpellInfo", "GetSpellTexture", "GetTime", "GetTrackingTexture", "IsIndoors", "IsShiftKeyDown",
