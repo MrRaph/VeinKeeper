@@ -160,23 +160,42 @@ function ns:PoolMode(name)
 	return Lean(c[1], c[2], c[3], c[4])
 end
 
--- The verdict, from all types together: which way the counts lean.
--- chests: the same in words for chests.
-local function Verdict(up, upN, early, earlyN, chests)
-	local lean = Lean(up, upN, early, earlyN)
+-- The verdict, from all types of one kind together: which way the counts lean.
+local SAYS = {
+	veins = {
+		fixed = L["veins mostly come back where they were: spot timers can be trusted."],
+		pool = L["a spot's timer hardly changes the odds: veins come back across a shared pool, so check every spot you pass."],
+		mixed = L["somewhere in between: timers help, but veins also come back elsewhere."],
+		had = L["likely back: %d of %d had a vein (%d%%)"], label = L["veins: %s"],
+	},
+	herbs = {
+		fixed = L["herbs mostly come back where they were: spot timers can be trusted."],
+		pool = L["a spot's timer hardly changes the odds: herbs come back across a shared pool, so check every spot you pass."],
+		mixed = L["somewhere in between: timers help, but herbs also come back elsewhere."],
+		had = L["likely back: %d of %d had an herb (%d%%)"], label = L["herbs: %s"],
+	},
+	fish = {
+		fixed = L["pools mostly come back where they were: spot timers can be trusted."],
+		pool = L["a spot's timer hardly changes the odds: pools come back across a shared set of spots, so check every spot you pass."],
+		mixed = L["somewhere in between: timers help, but pools also come back elsewhere."],
+		had = L["likely back: %d of %d had a pool (%d%%)"], label = L["fishing pools: %s"],
+	},
+	chests = {
+		fixed = L["chests mostly come back where they were: spot timers can be trusted."],
+		pool = L["a spot's timer hardly changes the odds: chests come back across their camp's spawn points, so check every spot you pass."],
+		mixed = L["somewhere in between: timers help, but chests also come back elsewhere."],
+		had = L["likely back: %d of %d had a chest (%d%%)"], label = L["chests: %s"],
+	},
+}
+local KINDS = { "veins", "herbs", "fish", "chests" }
+
+local function Verdict(c, kind)
+	local lean = Lean(c[1], c[2], c[3], c[4])
 	if not lean then
 		return L["not enough visits yet to tell (%d to likely-back spots, %d to others); keep mining and check again."]
-			:format(upN, earlyN)
+			:format(c[2], c[4])
 	end
-	if lean == "fixed" then
-		return chests and L["chests mostly come back where they were: spot timers can be trusted."]
-			or L["veins mostly come back where they were: spot timers can be trusted."]
-	elseif lean == "pool" then
-		return chests and L["a spot's timer hardly changes the odds: chests come back across their camp's spawn points, so check every spot you pass."]
-			or L["a spot's timer hardly changes the odds: veins come back across a shared pool, so check every spot you pass."]
-	end
-	return chests and L["somewhere in between: timers help, but chests also come back elsewhere."]
-		or L["somewhere in between: timers help, but veins also come back elsewhere."]
+	return SAYS[kind][lean]
 end
 
 function ns:PrintPool()
@@ -194,29 +213,35 @@ function ns:PrintPool()
 		return a < b
 	end)
 	self:Print(L["what you found at saved spots (a visit counts once you come within %d yd):"], ARRIVE_YARDS)
-	-- veins and chests each get their own verdict: chests may well come back
-	-- across a camp's spawn points while veins don't
-	local listed, total, chests = {}, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }
+	-- veins, herbs and chests each get their own verdict: chests may well
+	-- come back across a camp's spawn points while veins don't
+	local listed, sums = {}, {}
+	for _, kind in ipairs(KINDS) do sums[kind] = { 0, 0, 0, 0 } end
 	for _, name in ipairs(names) do
 		local group = self:RespawnGroup(name)
 		if not listed[group[1]] then
 			listed[group[1]] = true
 			local c = GroupCounts(name)
-			local sum = self:IsChest(name) and chests or total
+			local kind = self:Kind(name)
+			local sum = sums[kind]
 			for i = 1, 4 do sum[i] = sum[i] + c[i] end
 			local labels = {}
 			for i, n in ipairs(group) do labels[i] = self:NodeLabel(n) end
 			print(("  %s: %s; %s"):format(table.concat(labels, " / "),
-				(self:IsChest(name) and L["likely back: %d of %d had a chest (%d%%)"] or L["likely back: %d of %d had a vein (%d%%)"])
-					:format(c[1], c[2], Pct(c[1], c[2])),
+				SAYS[kind].had:format(c[1], c[2], Pct(c[1], c[2])),
 				L["not back yet: %d of %d (%d%%)"]:format(c[3], c[4], Pct(c[3], c[4]))))
 		end
 	end
-	if total[2] + total[4] > 0 then
-		self:Print((chests[2] + chests[4] > 0 and L["veins: %s"] or "%s"):format(Verdict(total[1], total[2], total[3], total[4])))
+	local kinds = 0
+	for _, kind in ipairs(KINDS) do
+		if sums[kind][2] + sums[kind][4] > 0 then kinds = kinds + 1 end
 	end
-	if chests[2] + chests[4] > 0 then
-		self:Print(L["chests: %s"], Verdict(chests[1], chests[2], chests[3], chests[4], true))
+	for _, kind in ipairs(KINDS) do
+		local c = sums[kind]
+		if c[2] + c[4] > 0 then
+			-- named by kind only when there's more than one
+			self:Print((kinds > 1 and SAYS[kind].label or "%s"):format(Verdict(c, kind)))
+		end
 	end
 end
 

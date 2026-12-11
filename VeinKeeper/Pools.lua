@@ -36,7 +36,7 @@ local nextDue     -- the soonest respawn a group's state is waiting for
 local stateAt, gen = {}, 0 -- per group: { gen, second, state }
 
 local function Kind(s)
-	return ns:IsChest(s.lastOre) and ns.CHEST_KEY or "veins"
+	return ns:Kind(s.lastOre)
 end
 
 local builtLink -- the link distance the groups were built with

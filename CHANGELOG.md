@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**New**
+- Fishing pools: fishing in a pool saves it as a spot. All of WoW Forever's pools are known (from Zephras' WoW Forever database): the Oily Blackmouth, Firefin Snapper, Sagefish, Greater Sagefish and Deviate Fish Schools, Stonescale Eel Swarms, Patches of Elemental Water, Floating Wreckage and Debris, and Forever's Rubble. On by default: *Fishing pools* in the settings window, or `/vk fish`.
+  - On Forever a catch's loot always comes from the bobber, so a pool is told by its name: hover it as you cast or while the bobber is out. Casts landing by the pool you just fished count for it without hovering. In another client language, a pool's name is learned once a hovered name comes with that pool's own fish.
+  - A pool is saved where your bobber lands (15 yd ahead of you), averaged over your catches, and its catches count in `/vk yield`.
+  - Pools get their own drawn icons, respawn times, spawn groups and `/vk pool` verdict. `/vk only fish` and `/vk zones fish` work as for herbs.
+
+**New**
+- Herbs: gathering an herb saves it as a spot, like a vein. Every WoW Forever herb is known by its object ID (from Zephras' WoW Forever database), from Peacebloom to Black Lotus, plus Forever's own Wilted Peacebloom, Stunted Silverleaf, Demonsage and Marefoil, so this works in any client language. On by default: *Herbs* in the settings window, or `/vk herbs`.
+  - With Find Herbs on, hovering an herb's minimap dot saves it or marks it up, and herb spots in view become hollow rings.
+  - Herb spots are dimmed above your Herbalism skill (veins stay against Mining) and have their own drawn icons for when the game's icons are off.
+  - Herbs get their own respawn times, spawn groups and `/vk pool` verdict. An herb and a vein are never one spot or one group.
+  - `/vk only herbs` shows every herb, `/vk only <herb>` one of them, and `/vk zones herbs` ranks zones for herbs (`/vk zones` alone does too when you have no veins).
+  - Tooltips say *Last gathered* and *Needs Herbalism*. The settings window's *Dim spots above my skill* covers both.
+
 **Changed**
 - The fight advice and the respawn window are one window. The advice is its first line, and the spawn groups and spots near you follow when the list is on (`/vk panel`). With the list off, the window shows just the advice, as the old line under the minimap did. A window never dragged opens where that line was dragged.
 

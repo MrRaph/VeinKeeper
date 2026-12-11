@@ -94,6 +94,92 @@ for name, info in pairs(CHESTS) do
 	ns.NODES[name] = info
 end
 
+-- Herbs (gathered with Herbalism), from Zephras' WoW Forever object database
+-- (zephras.com/forever/enUS/object, group "Herbs", checked 2026-12-10).
+-- herb = true marks them; skill = the Herbalism they need; item = the herb
+-- they're gathered for. Demonsage and Marefoil are new in Forever and have
+-- no known item yet; the starter zones' wilted and stunted herbs are taken to
+-- give the plain herb.
+local H = {
+	green  = { 0.45, 0.85, 0.35 },
+	silver = { 0.80, 0.90, 0.85 },
+	root   = { 0.70, 0.55, 0.35 },
+	purple = { 0.75, 0.50, 0.95 },
+	red    = { 0.95, 0.35, 0.35 },
+	gold   = { 1.00, 0.85, 0.30 },
+	blue   = { 0.50, 0.75, 1.00 },
+	pale   = { 0.85, 0.85, 0.75 },
+	dark   = { 0.45, 0.35, 0.55 },
+}
+local HERBS = {
+	["Wilted Peacebloom"]   = { skill = 1,   item = 2447,  tex = "herb_bloom",    color = H.pale, ids = { 656160 } },  -- new in Forever
+	["Stunted Silverleaf"]  = { skill = 1,   item = 765,   tex = "herb",          color = H.silver, ids = { 656161 } }, -- new in Forever
+	["Peacebloom"]          = { skill = 1,   item = 2447,  tex = "herb_bloom",    color = H.pale, ids = { 1618, 3724 } },
+	["Silverleaf"]          = { skill = 1,   item = 765,   tex = "herb",          color = H.silver, ids = { 1617, 3725 } },
+	["Earthroot"]           = { skill = 15,  item = 2449,  tex = "herb_root",     color = H.root, ids = { 1619, 3726 } },
+	["Mageroyal"]           = { skill = 50,  item = 785,   tex = "herb_bloom",    color = H.gold, ids = { 1620, 3727 } },
+	["Briarthorn"]          = { skill = 70,  item = 2450,  tex = "herb_bloom",    color = H.red, ids = { 1621, 3729 } },
+	["Stranglekelp"]        = { skill = 85,  item = 3820,  tex = "herb",          color = H.green, ids = { 2045 } },
+	["Bruiseweed"]          = { skill = 100, item = 2453,  tex = "herb_bloom",    color = H.purple, ids = { 1622, 3730 } },
+	["Wild Steelbloom"]     = { skill = 115, item = 3355,  tex = "herb_bloom",    color = H.silver, ids = { 1623 } },
+	["Grave Moss"]          = { skill = 120, item = 3369,  tex = "herb",          color = H.dark, ids = { 1628 } },
+	["Kingsblood"]          = { skill = 125, item = 3356,  tex = "herb_bloom",    color = H.red, ids = { 1624 } },
+	["Liferoot"]            = { skill = 150, item = 3357,  tex = "herb_root",     color = H.green, ids = { 2041 } },
+	["Fadeleaf"]            = { skill = 160, item = 3818,  tex = "herb",          color = H.pale, ids = { 2042 } },
+	["Goldthorn"]           = { skill = 170, item = 3821,  tex = "herb_bloom",    color = H.gold, ids = { 2046 } },
+	["Khadgar's Whisker"]   = { skill = 185, item = 3358,  tex = "herb",          color = H.green, ids = { 2043 } },
+	["Wintersbite"]         = { skill = 195, item = 3819,  tex = "herb",          color = H.blue, ids = { 2044 } },
+	["Firebloom"]           = { skill = 205, item = 4625,  tex = "herb_bloom",    color = H.red, ids = { 2866 } },
+	["Purple Lotus"]        = { skill = 210, item = 8831,  tex = "herb_lotus",    color = H.purple, ids = { 142140 } },
+	["Arthas' Tears"]       = { skill = 220, item = 8836,  tex = "herb_bloom",    color = H.blue, ids = { 142141, 176642 } },
+	["Sungrass"]            = { skill = 230, item = 8838,  tex = "herb",          color = H.gold, ids = { 142142, 176636 } },
+	["Blindweed"]           = { skill = 235, item = 8839,  tex = "herb",          color = H.dark, ids = { 142143 } },
+	["Ghost Mushroom"]      = { skill = 245, item = 8845,  tex = "herb_mushroom", color = H.pale, ids = { 142144 } },
+	["Gromsblood"]          = { skill = 250, item = 8846,  tex = "herb_bloom",    color = H.red, ids = { 142145, 176637 } },
+	["Golden Sansam"]       = { skill = 260, item = 13464, tex = "herb_bloom",    color = H.gold, ids = { 176583, 176638 } },
+	["Dreamfoil"]           = { skill = 270, item = 13463, tex = "herb",          color = H.green, ids = { 176584, 176639 } },
+	["Mountain Silversage"] = { skill = 280, item = 13465, tex = "herb",          color = H.silver, ids = { 176586, 176640 } },
+	["Plaguebloom"]         = { skill = 285, item = 13466, tex = "herb_bloom",    color = H.purple, ids = { 176587, 176641 } },
+	["Icecap"]              = { skill = 290, item = 13467, tex = "herb_mushroom", color = H.blue, ids = { 176588 } },
+	["Black Lotus"]         = { skill = 300, item = 13468, tex = "herb_lotus",    color = H.dark, ids = { 176589 } },
+	["Demonsage"]           = { skill = 300, tex = "herb",          color = H.dark, ids = { 566786 } },  -- new in Forever
+	["Marefoil"]            = { skill = 300, tex = "herb_bloom",    color = H.blue, ids = { 566788 } },  -- new in Forever
+}
+for name, info in pairs(HERBS) do
+	info.herb = true
+	ns.NODES[name] = info
+end
+
+-- Fishing pools, from Zephras' WoW Forever object database (group "Fishing
+-- pools", checked 2026-12-11). fish = true marks them; item = the catch that
+-- only that pool gives in quantity (the pin's icon, and how a pool's name in
+-- another client language is learned: see Fishing.lua). No skill: any
+-- Fishing can fish a pool. Wreckage, debris and Forever's Rubble give mixed loot.
+local F = {
+	water = { 0.40, 0.70, 1.00 },
+	fire  = { 1.00, 0.55, 0.30 },
+	sage  = { 0.55, 0.85, 0.70 },
+	eel   = { 0.60, 0.75, 0.55 },
+	odd   = { 0.80, 0.50, 0.95 },
+	wreck = { 0.75, 0.65, 0.50 },
+}
+local POOLS = {
+	["Oily Blackmouth School"]   = { item = 6358,  tex = "fish_school", color = F.water, ids = { 180582, 180664, 180682, 180750, 180900 } },
+	["Firefin Snapper School"]   = { item = 6359,  tex = "fish_school", color = F.fire, ids = { 180657, 180683, 180752, 180902 } },
+	["Sagefish School"]          = { item = 21071, tex = "fish_school", color = F.sage, ids = { 180656, 180663 } },
+	["Greater Sagefish School"]  = { item = 21153, tex = "fish_school", color = F.sage, ids = { 180684 } },
+	["School of Deviate Fish"]   = { item = 6522,  tex = "fish_school", color = F.odd, ids = { 180658 } },
+	["Stonescale Eel Swarm"]     = { item = 13422, tex = "fish_school", color = F.eel, ids = { 180712 } },
+	["Patch of Elemental Water"] = { item = 7070,  tex = "fish_water",  color = F.water, ids = { 180753 } },
+	["Floating Wreckage"]        = { tex = "fish_wreckage", color = F.wreck, ids = { 180662, 180685, 180751, 180901 } },
+	["Floating Debris"]          = { tex = "fish_wreckage", color = F.wreck, ids = { 180655 } },
+	["Rubble"]                   = { tex = "fish_wreckage", color = F.wreck, ids = { 414658 } },  -- new in Forever
+}
+for name, info in pairs(POOLS) do
+	info.skill, info.fish = 0, true
+	ns.NODES[name] = info
+end
+
 local GENERIC = { skill = 0, tex = "unknown", color = { 0.8, 0.8, 0.8 } }
 local PATH = "Interface\\AddOns\\VeinKeeper\\Icons\\"
 
@@ -116,6 +202,34 @@ end
 -- A spot of chests (its ores are all chests: a spot never mixes the two).
 function ns:IsChestSpot(spot)
 	return self:IsChest(spot.lastOre)
+end
+
+-- A fishing pool.
+function ns:IsFish(name)
+	local n = name and self.NODES[name]
+	return n and n.fish or false
+end
+
+-- An herb rather than a vein.
+function ns:IsHerb(name)
+	local n = name and self.NODES[name]
+	return n and n.herb or false
+end
+
+-- What a node is: "veins", "herbs" (ns.HERB_KEY), "fish" (ns.FISH_KEY, fishing
+-- pools) or "chests" (ns.CHEST_KEY). A spot never mixes kinds, so a spot's
+-- kind is its last node's.
+ns.CHEST_KEY, ns.HERB_KEY, ns.FISH_KEY = "chests", "herbs", "fish"
+function ns:Kind(name)
+	local n = name and self.NODES[name]
+	if n and n.chest then return self.CHEST_KEY end
+	if n and n.herb then return self.HERB_KEY end
+	if n and n.fish then return self.FISH_KEY end
+	return "veins"
+end
+
+function ns:SpotKind(spot)
+	return self:Kind(spot.lastOre)
 end
 
 -- The node name for a name as the game shows it: the English names directly,

@@ -28,6 +28,7 @@ Pins.lua
 Share.lua
 Yield.lua
 Chests.lua
+Fishing.lua
 WorldMap.lua
 WorldMap.xml
 Route.lua

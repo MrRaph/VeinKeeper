@@ -4,7 +4,7 @@ local _, ns = ...
 local L = ns.L
 
 local floor = math.floor
-local WIDTH, HEIGHT = 600, 598
+local WIDTH, HEIGHT = 600, 646
 local LEFT, RIGHT = 16, 312 -- column x offsets
 local COL_WIDTH = 272
 
@@ -233,22 +233,29 @@ local function CreatePanel()
 	Check(LEFT, -152, L["Minimap pins"], "minimapPins")
 	Check(LEFT, -176, L["Game ore icons"], "gameIcons",
 		L["Off: VeinKeeper's own drawn icons. Season of Discovery quest nodes always use drawn icons."])
-	Check(LEFT, -200, L["Dim spots above my Mining skill"], "skillDim")
+	Check(LEFT, -200, L["Dim spots above my skill"], "skillDim",
+		L["Spots you can't gather yet are dimmed: Mining for veins, Herbalism for herbs."])
 	Slider(LEFT, -234, L["World map opacity"], "worldAlpha", 10, 100, 5, L["%d%%"], 100)
 	Slider(LEFT, -276, L["Minimap opacity"], "minimapAlpha", 10, 100, 5, L["%d%%"], 100)
 	Slider(LEFT, -318, L["World map icon size"], "worldSize", 8, 32, 1, L["%d px"])
 	Slider(LEFT, -360, L["Minimap icon size"], "minimapSize", 8, 24, 1, L["%d px"])
 
-	-- left, under the pins: chests and fight advice
-	Header(LEFT, -404, L["Chests & fights"])
-	Check(LEFT, -424, L["Treasure chests"], "chests",
+	-- left, under the pins: herbs, chests and fight advice
+	Header(LEFT, -404, L["Herbs, fish, chests & fights"])
+	Check(LEFT, -424, L["Herbs"], "herbs",
+		L["Save herbs you gather (and, with Find Herbs on, those you hover on the minimap) and show them like veins, with their own respawn times and spawn groups. /vk zones herbs ranks zones for them."],
+		function() ns:Changed() end)
+	Check(LEFT, -448, L["Fishing pools"], "fish",
+		L["Save fishing pools you fish (Oily Blackmouth School, Floating Wreckage...) and show them like veins, with their own respawn times and spawn groups. A catch counts as a pool's when the pool's name was under the cursor as you cast or while the bobber was out. /vk zones fish ranks zones for them."],
+		function() ns:Changed() end)
+	Check(LEFT, -472, L["Treasure chests"], "chests",
 		L["Save chests you open (Battered Chest, Solid Chest, footlockers...) and show them like veins, with their own respawn times. /vk zones chests ranks zones for them."])
-	Check(LEFT, -448, L["Fight advice near spots"], "fightAdvice",
+	Check(LEFT, -496, L["Fight advice near spots"], "fightAdvice",
 		L["The first line of the respawn window while you wait near saved spots: whether a fight (timed from your own) ends before the next vein is back. Shown even with the window's list off; drag it to move it. Targeting a monster at the wrong moment warns you."])
-	Check(LEFT, -472, L["Respawn window"], "panel",
+	Check(LEFT, -520, L["Respawn window"], "panel",
 		L["A small window listing the spawn groups and spots near you: which are up, and when the others are likely back. Drag it to move it. /vk panel <yards> sets how far it looks."],
 		function() ns:UpdatePanel() end)
-	Check(LEFT, -496, L["Journal for analysis"], "log",
+	Check(LEFT, -544, L["Journal for analysis"], "log",
 		L["Keeps one line per thing that happens at your spots (mined, seen on the minimap, found empty, a visit with or without a vein) in VeinKeeper.lua, the SavedVariables file, written at logout or /reload. The latest 5000 lines are kept. Same as /vk log on | off; /vk log clear empties it."])
 	Check(RIGHT, -424, L["Spawn group predictions"], "pools",
 		L["Nearby spots of one kind can share their veins: a mined vein comes back at a random free spot of the group. Once your visits show it (/vk pool), each spot shows its chance of a vein instead of its own timer. /vk pools lists the groups near you."],
@@ -278,10 +285,10 @@ local function CreatePanel()
 	Slider(RIGHT, -360, L["Alert distance"], "alertYards", 30, 300, 10, L["%d yd"])
 
 	-- bottom: buttons
-	Header(LEFT, -524, L["Buttons"])
-	Header(RIGHT, -524, " ")
-	Check(LEFT, -544, L["Minimap button"], "button", nil, function() ns:UpdateMinimapButton() end)
-	Check(RIGHT, -544, L["World map button"], "mapButton", nil, function() ns:UpdateMapButton() end)
+	Header(LEFT, -572, L["Buttons"])
+	Header(RIGHT, -572, " ")
+	Check(LEFT, -592, L["Minimap button"], "button", nil, function() ns:UpdateMinimapButton() end)
+	Check(RIGHT, -592, L["World map button"], "mapButton", nil, function() ns:UpdateMapButton() end)
 
 	local import = CreateFrame("Button", NextName("Button"), panel, "UIPanelButtonTemplate")
 	import:SetSize(80, 22)
